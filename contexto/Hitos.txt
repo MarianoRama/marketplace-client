@@ -1,0 +1,17 @@
+Cronograma de hitos del obligatorio 2
+Hito 1 (consultas AJAX)
+Realizar en un HTML y en un JS común utilizando datos fijos consultas a todos los servicios de la API. Procurar hacer las solicitudes en el orden que se van a necesitar, hacer registro, login, etc.
+
+
+Hito 2 (HTML y CSS estático de la aplicación)
+Crear los HTML y CSS del login, registro y dashboard. Por ahora estos contenidos serán estáticos, no se juntan con el hito 1, no manejan nada de información, solamente diseño estático. Se puede utilizar bootstrap (el CSS, sin componentes JS) para el diseño. No hay que resolver nada de gráficas, solo reservar el espacio.
+
+
+Hito 3 (Componentes de react - thinking in React)
+A partir de los HTML y CSS creados en el hito 2 llevar a estructura de componentes todo ese diseño, logrando una versión estática de la aplicación en React. Se recomienda crear un componente login, uno registro y uno dashboard como punto de arranque para dentro crear todo el árbol de componentes que sea necesario. Se puede utilizar a Bootstrap, solamente la hoja de estilos CSS.
+
+Hito 4 (Funcionalidad completa de login y registro)
+A partir de los componentes creados en el hito 3, darle funcionalidad a los componentes registro y login, para poder registrar y loguear usuarios.
+
+Simultáneamente se pueden empezar a hacer pruebas de Redux para comenzar a manejar el manejo de estado global de datos.
+
