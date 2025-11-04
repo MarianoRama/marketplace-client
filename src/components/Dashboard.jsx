@@ -38,11 +38,27 @@ const Dashboard = () => {
     const result = await productosService.listarPublicos()
     setLoadingPublicos(false)
     if (result.success) {
-      console.log('Productos públicos recibidos:', result.data)
-      setPublicos(result.data || [])
+      // El backend puede devolver directamente un array o un objeto que contiene el array
+      console.log('Productos públicos recibidos (raw):', result)
+      let productosPublicos = []
+      if (Array.isArray(result.data)) {
+        productosPublicos = result.data
+      } else if (result.data && Array.isArray(result.data.productos)) {
+        productosPublicos = result.data.productos
+      } else if (result.data && Array.isArray(result.data.data)) {
+        productosPublicos = result.data.data
+      } else if (result.data && Array.isArray(result.data.results)) {
+        productosPublicos = result.data.results
+      } else {
+        console.warn('Formato de respuesta inesperado al listar públicos:', result.data)
+      }
+
+      setPublicos(productosPublicos)
     } else {
       console.error('Error al cargar productos públicos:', result.error)
-      setMsg({ type: 'error', text: result.error || 'Error al listar productos públicos' })
+      // Mostrar error más explícito si está disponible
+      const texto = result.error?.error || result.error || JSON.stringify(result.raw || result)
+      setMsg({ type: 'error', text: texto || 'Error al listar productos públicos' })
     }
   }
 

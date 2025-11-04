@@ -17,16 +17,21 @@ export const productosService = {
     },
 
     // GET /v1/productos/publicos - Listar productos públicos (sin auth)
-    // Usa axios directamente para evitar el interceptor del token
+    // Hacer la petición relativa para que el proxy de Vite (dev) la redirija correctamente.
+    // Agregar logs y devolver más información en caso de error para facilitar depuración.
     listarPublicos: async () => {
         try {
-            const baseURL = import.meta.env.DEV ? '' : 'https://obligatorio-fs-five.vercel.app';
-            const response = await axios.get(`${baseURL}/v1/productos/publicos`);
+            // Petición relativa: en desarrollo Vite la proxea al backend configurado en vite.config.js
+            const response = await axios.get('/v1/productos/publicos');
             return { success: true, data: response.data };
         } catch (error) {
-            return { 
-                success: false, 
-                error: error.response?.data?.error || error.message 
+            // Registrar info útil en consola para ayudar a depurar desde el navegador
+            console.error('productosService.listarPublicos error:', error.response || error.message || error);
+            return {
+                success: false,
+                error: error.response?.data || error.message,
+                status: error.response?.status,
+                raw: error.response?.data
             };
         }
     },
