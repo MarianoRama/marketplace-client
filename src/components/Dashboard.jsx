@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react'
 import { productosService, categoriasService } from '../api'
+import GraficaProductosCategoria from './GraficaProductosCategoria'
+import GraficaProductosPrecio from './GraficaProductosPrecio'
+import GraficaProductosPublicos from './GraficaProductosPublicos'
+import GraficaPromedioPreciosCategoria from './GraficaPromedioPreciosCategoria'
 
 const Dashboard = () => {
   const [productos, setProductos] = useState([])
@@ -7,6 +11,7 @@ const Dashboard = () => {
   const [categorias, setCategorias] = useState([])
   const [msg, setMsg] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [loadingPublicos, setLoadingPublicos] = useState(false)
   const [nuevo, setNuevo] = useState({ nombre: '', descripcion: '', precio: '', categoria: '' })
   const [editando, setEditando] = useState(null)
 
@@ -29,8 +34,16 @@ const Dashboard = () => {
   }
 
   const fetchPublicos = async () => {
+    setLoadingPublicos(true)
     const result = await productosService.listarPublicos()
-    if (result.success) setPublicos(result.data || [])
+    setLoadingPublicos(false)
+    if (result.success) {
+      console.log('Productos públicos recibidos:', result.data)
+      setPublicos(result.data || [])
+    } else {
+      console.error('Error al cargar productos públicos:', result.error)
+      setMsg({ type: 'error', text: result.error || 'Error al listar productos públicos' })
+    }
   }
 
   const fetchCategorias = async () => {
@@ -258,23 +271,59 @@ const Dashboard = () => {
         )}
       </section>
 
+      {/* Sección de Gráficas */}
+      {!loading && productos.length > 0 && (
+        <section className="graficas-section">
+          <h2>
+            <span>📈</span>
+            Estadísticas y Análisis
+          </h2>
+          <div className="graficas-container">
+            <GraficaProductosCategoria 
+              productos={productos} 
+              categorias={categorias} 
+            />
+            <GraficaProductosPrecio 
+              productos={productos} 
+            />
+            <GraficaProductosPublicos 
+              productos={productos} 
+            />
+            <GraficaPromedioPreciosCategoria 
+              productos={productos} 
+              categorias={categorias} 
+            />
+          </div>
+        </section>
+      )}
+
       <section className="list-section">
         <h3>🌍 Productos Públicos</h3>
-        <button onClick={fetchPublicos}>🔄 Refrescar públicos</button>
-        <div className="productos-grid">
-          {Array.isArray(publicos) && publicos.length > 0 ? (
-            publicos.map((p) => (
-              <div key={p._id || p.id} className="producto-card publico">
-                <h4>{p.nombre}</h4>
-                {p.descripcion && <p className="descripcion">{p.descripcion}</p>}
-                <p className="precio">${p.precio}</p>
-                {p.categoria && <span className="categoria-badge">{p.categoria.nombre || p.categoria}</span>}
-              </div>
-            ))
-          ) : (
-            <p className="empty-message">No hay productos públicos disponibles</p>
-          )}
-        </div>
+        <button onClick={fetchPublicos} disabled={loadingPublicos}>
+          {loadingPublicos ? 'Cargando...' : '🔄 Refrescar públicos'}
+        </button>
+        {loadingPublicos ? (
+          <p className="loading-text">Cargando productos públicos...</p>
+        ) : (
+          <div className="productos-grid">
+            {Array.isArray(publicos) && publicos.length > 0 ? (
+              publicos.map((p) => (
+                <div key={p._id || p.id} className="producto-card publico">
+                  <h4>{p.nombre}</h4>
+                  {p.descripcion && <p className="descripcion">{p.descripcion}</p>}
+                  <p className="precio">${p.precio}</p>
+                  {p.categoria && <span className="categoria-badge">{p.categoria.nombre || p.categoria}</span>}
+                </div>
+              ))
+            ) : (
+              <p className="empty-message">
+                No hay productos públicos disponibles.
+                <br />
+                <small>Verifica la consola del navegador para más detalles.</small>
+              </p>
+            )}
+          </div>
+        )}
       </section>
     </div>
   )

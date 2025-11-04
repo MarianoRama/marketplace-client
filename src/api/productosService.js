@@ -1,4 +1,5 @@
 import api from './api';
+import axios from 'axios';
 
 // Productos endpoints
 export const productosService = {
@@ -16,9 +17,11 @@ export const productosService = {
     },
 
     // GET /v1/productos/publicos - Listar productos públicos (sin auth)
+    // Usa axios directamente para evitar el interceptor del token
     listarPublicos: async () => {
         try {
-            const response = await api.get('/v1/productos/publicos');
+            const baseURL = import.meta.env.DEV ? '' : 'https://obligatorio-fs-five.vercel.app';
+            const response = await axios.get(`${baseURL}/v1/productos/publicos`);
             return { success: true, data: response.data };
         } catch (error) {
             return { 
