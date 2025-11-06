@@ -24,22 +24,60 @@ const GraficaProductosCategoria = ({ productos, categorias }) => {
     const [chartData, setChartData] = useState(null);
 
     useEffect(() => {
-        if (!productos || !categorias || productos.length === 0) {
+        // Si no hay productos, no hay nada que graficar
+        if (!productos || productos.length === 0) {
             setChartData(null);
             return;
         }
 
-        // Contar productos por categoría
+        // Contar productos por categoría.
+        // Soportar diferentes formas en que la API puede devolver la categoría:
+        // - como id string en producto.categoria
+        // - como objeto con _id y nombre en producto.categoria
+        // - cuando no hay lista de `categorias` disponible, extraer nombres desde productos
         const conteo = {};
-        categorias.forEach(cat => {
-            conteo[cat.nombre] = 0;
-        });
+
+        // Si tenemos categorías enviadas por props, inicializamos el conteo con ellas
+        if (Array.isArray(categorias) && categorias.length > 0) {
+            categorias.forEach(cat => {
+                conteo[cat.nombre] = 0;
+            });
+        }
 
         productos.forEach(producto => {
-            const categoria = categorias.find(c => c._id === producto.categoria);
-            if (categoria) {
-                conteo[categoria.nombre]++;
+            // Normalizar valor de categoría desde el producto
+            const prodCatRaw = producto.categoria;
+            let prodCatId = null;
+            let prodCatNombre = null;
+
+            if (!prodCatRaw) {
+                prodCatNombre = 'Sin categoría';
+            } else if (typeof prodCatRaw === 'object') {
+                prodCatId = prodCatRaw._id || null;
+                prodCatNombre = prodCatRaw.nombre || null;
+            } else {
+                // Puede ser un id o incluso el nombre directamente
+                prodCatId = String(prodCatRaw);
             }
+
+            // Intentar encontrar la categoría por id o por nombre en la lista de categorías
+            let categoria = null;
+            if (Array.isArray(categorias) && categorias.length > 0) {
+                if (prodCatId) {
+                    categoria = categorias.find(c => c._id === prodCatId);
+                }
+                if (!categoria && prodCatNombre) {
+                    categoria = categorias.find(c => c.nombre === prodCatNombre);
+                }
+            }
+
+            // Determinar etiqueta final
+            const etiqueta = (categoria && categoria.nombre) || prodCatNombre || prodCatId || 'Sin categoría';
+
+            if (!conteo.hasOwnProperty(etiqueta)) {
+                conteo[etiqueta] = 0;
+            }
+            conteo[etiqueta]++;
         });
 
         // Preparar datos para la gráfica
@@ -68,6 +106,13 @@ const GraficaProductosCategoria = ({ productos, categorias }) => {
             'rgba(199, 199, 199, 1)',
             'rgba(83, 102, 255, 1)',
         ];
+
+        // Log para depuración en consola del navegador
+        // Muestra el conteo calculado y los labels/data antes de renderizar la gráfica
+        try {
+            // eslint-disable-next-line no-console
+            console.debug('GraficaProductosCategoria - conteo:', conteo);
+        } catch (e) {}
 
         setChartData({
             labels,
