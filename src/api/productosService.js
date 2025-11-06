@@ -23,7 +23,7 @@ export const productosService = {
         try {
             // En desarrollo usamos la petición relativa (Vite proxy).
             // En producción debemos apuntar al backend público directamente.
-            const baseURL = import.meta.env.DEV ? '' : 'https://obligatorio-fs-five.vercel.app';
+            const baseURL = 'https://obligatorio-fs-five.vercel.app';
             const url = `${baseURL}/v1/productos/publicos`;
             const response = await axios.get(url);
             return { success: true, data: response.data };
