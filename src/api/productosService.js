@@ -4,14 +4,51 @@ import axios from 'axios';
 // Productos endpoints
 export const productosService = {
     // GET /v1/productos/ - Listar productos (requiere auth)
-    listar: async () => {
+    // GET /v1/productos/ - Listar productos (requiere auth)
+    // params puede incluir:
+    //  - filtro: 'todos' | 'semana' | 'mes' | 'rango'
+    //  - desde: ISO date string (ej: 2025-11-01)
+    //  - hasta: ISO date string
+    // Devuelve { success: true, data: [...productos], meta: { filtro, total, desde, hasta } }
+    listar: async (params = {}) => {
         try {
-            const response = await api.get('/v1/productos/');
-            return { success: true, data: response.data };
+            const response = await api.get('/v1/productos/', { params });
+            const payload = response.data;
+
+            // Si el backend devuelve directamente un array
+            if (Array.isArray(payload)) {
+                return { success: true, data: payload, meta: null };
+            }
+
+            // Si devuelve { productos: [...], filtro, total }
+            if (payload && Array.isArray(payload.productos)) {
+                const productos = payload.productos;
+                const meta = {
+                    filtro: payload.filtro || params.filtro || null,
+                    total: typeof payload.total === 'number' ? payload.total : productos.length,
+                    desde: payload.desde || params.desde || null,
+                    hasta: payload.hasta || params.hasta || null
+                };
+                return { success: true, data: productos, meta };
+            }
+
+            // Otros posibles formatos
+            if (payload && Array.isArray(payload.data)) {
+                return { success: true, data: payload.data, meta: null };
+            }
+
+            if (payload && Array.isArray(payload.results)) {
+                return { success: true, data: payload.results, meta: null };
+            }
+
+            // Si no hay array, devolver payload en raw (no romper)
+            return { success: true, data: [], meta: { raw: payload } };
         } catch (error) {
-            return { 
-                success: false, 
-                error: error.response?.data?.error || error.message 
+            return {
+                success: false,
+                error: error.response?.data?.error || error.message,
+                status: error.response?.status,
+                raw: error.response?.data
             };
         }
     },

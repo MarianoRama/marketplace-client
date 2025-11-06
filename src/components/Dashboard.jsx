@@ -1,35 +1,61 @@
 import { useEffect, useState } from 'react'
-import { productosService, categoriasService } from '../api'
+import { productosService, categoriasService, usuariosService } from '../api'
 import GraficaProductosCategoria from './GraficaProductosCategoria'
 import GraficaProductosPrecio from './GraficaProductosPrecio'
-import GraficaProductosPublicos from './GraficaProductosPublicos'
-import GraficaPromedioPreciosCategoria from './GraficaPromedioPreciosCategoria'
 
 const Dashboard = () => {
   const [productos, setProductos] = useState([])
   const [publicos, setPublicos] = useState([])
   const [categorias, setCategorias] = useState([])
   const [msg, setMsg] = useState(null)
+  const [informe, setInforme] = useState(null)
   const [loading, setLoading] = useState(false)
   const [loadingPublicos, setLoadingPublicos] = useState(false)
+  // Filtros por fecha
+  const [filtro, setFiltro] = useState('todos') // 'todos' | 'semana' | 'mes' | 'rango'
+  const [desde, setDesde] = useState('') // yyyy-mm-dd
+  const [hasta, setHasta] = useState('') // yyyy-mm-dd
+  const [totalProductos, setTotalProductos] = useState(null)
   const [nuevo, setNuevo] = useState({ nombre: '', descripcion: '', precio: '', categoria: '' })
   const [editando, setEditando] = useState(null)
 
   useEffect(() => {
-    // Cargar datos iniciales
-    fetchProductos()
+    // Cargar datos iniciales: histórico por defecto
+    fetchProductos('todos')
     fetchPublicos()
     fetchCategorias()
   }, [])
 
-  const fetchProductos = async () => {
+  // filtroParam: 'todos'|'semana'|'mes'|'rango'
+  // opcionalmente pasar desde/hasta como yyyy-mm-dd
+  const fetchProductos = async (filtroParam = 'todos', desdeParam = '', hastaParam = '') => {
     setLoading(true)
-    const result = await productosService.listar()
+    // guardar estado
+    setFiltro(filtroParam)
+    if (desdeParam) setDesde(desdeParam)
+    if (hastaParam) setHasta(hastaParam)
+
+    // Construir params para el servicio
+    const params = { filtro: filtroParam }
+    if (filtroParam === 'rango') {
+      if (desdeParam) params.desde = desdeParam
+      if (hastaParam) params.hasta = hastaParam
+    }
+
+    const result = await productosService.listar(params)
     setLoading(false)
+
     if (result.success) {
       setProductos(result.data || [])
+      if (result.meta) {
+        setTotalProductos(typeof result.meta.total === 'number' ? result.meta.total : (Array.isArray(result.data) ? result.data.length : 0))
+        // llenar desde/hasta desde meta si vienen
+        if (result.meta.desde) setDesde(result.meta.desde)
+        if (result.meta.hasta) setHasta(result.meta.hasta)
+      } else {
+        setTotalProductos(Array.isArray(result.data) ? result.data.length : 0)
+      }
     } else {
-      // Normalizar error a string
       const errorMsg = typeof result.error === 'string' ? result.error : 'Error al listar productos'
       setMsg({ type: 'error', text: errorMsg })
     }
@@ -76,6 +102,18 @@ const Dashboard = () => {
       }
       
       setMsg({ type: 'error', text: errorText })
+    }
+  }
+
+  const fetchInformeUso = async () => {
+    setMsg(null)
+    setInforme(null)
+    const result = await usuariosService.obtenerInformeUso()
+    if (result.success) {
+      setInforme(result.data)
+    } else {
+      const errorMsg = typeof result.error === 'string' ? result.error : (result.error && result.error.message) || 'Error al obtener informe de uso'
+      setMsg({ type: 'error', text: errorMsg })
     }
   }
 
@@ -228,9 +266,56 @@ const Dashboard = () => {
 
       <section className="list-section">
         <h3>📦 Mis Productos</h3>
-        <button onClick={fetchProductos} disabled={loading}>
-          {loading ? 'Cargando...' : '🔄 Refrescar'}
-        </button>
+
+        <div className="filtros-row">
+          <div className="filtros-buttons">
+            <button disabled={loading} onClick={() => fetchProductos('todos')} className={filtro === 'todos' ? 'active' : ''}>Histórico</button>
+            <button disabled={loading} onClick={() => fetchProductos('semana')} className={filtro === 'semana' ? 'active' : ''}>Última semana</button>
+            <button disabled={loading} onClick={() => fetchProductos('mes')} className={filtro === 'mes' ? 'active' : ''}>Último mes</button>
+            <button disabled={loading} onClick={() => fetchProductos('rango', desde, hasta)} className={filtro === 'rango' ? 'active' : ''}>Rango</button>
+          </div>
+
+          <div className="filtros-dates">
+            <label>
+              Desde:
+              <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
+            </label>
+            <label>
+              Hasta:
+              <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
+            </label>
+            <button disabled={loading} onClick={() => fetchProductos('rango', desde, hasta)}>Aplicar rango</button>
+          </div>
+
+          <div className="productos-meta">
+            {filtro && <span className="meta-badge">Filtro: {filtro}</span>}
+            {totalProductos !== null && <span className="meta-count"> Total: {totalProductos}</span>}
+          </div>
+
+          <button onClick={() => fetchProductos(filtro || 'todos', desde, hasta)} disabled={loading}>
+            {loading ? 'Cargando...' : '🔄 Refrescar'}
+          </button>
+        </div>
+        <div className="informe-uso-row">
+          <button onClick={fetchInformeUso} disabled={loading}>Ver informe de uso</button>
+          {informe && (
+            <div className="informe-card">
+              <p><strong>Usuario:</strong> {informe.usuario}</p>
+              <p><strong>Plan:</strong> {informe.plan}</p>
+              <p><strong>Cantidad de productos:</strong> {informe.cantidadProductos}</p>
+              {informe.limiteProductos !== undefined && (
+                <>
+                  <p><strong>Límite:</strong> {informe.limiteProductos}</p>
+                  <p><strong>Productos restantes:</strong> {informe.productosRestantes}</p>
+                  <p><strong>Uso:</strong> {informe.porcentajeUso}</p>
+                </>
+              )}
+              {informe.mensaje && <p>{informe.mensaje}</p>}
+            </div>
+          )}
+
+          </div>
+
         {loading ? (
           <p className="loading-text">Cargando productos...</p>
         ) : (
@@ -318,13 +403,6 @@ const Dashboard = () => {
             />
             <GraficaProductosPrecio 
               productos={productos} 
-            />
-            <GraficaProductosPublicos 
-              productos={productos} 
-            />
-            <GraficaPromedioPreciosCategoria 
-              productos={productos} 
-              categorias={categorias} 
             />
           </div>
         </section>
