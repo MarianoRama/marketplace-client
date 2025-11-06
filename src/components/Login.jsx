@@ -3,11 +3,13 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, Link } from 'react-router'
 import { authService } from '../api'
 import { loguear } from '../features/user.slice'
+import { loginSchema, validateAuth } from '../validators/auth.validators'
 
 const Login = () => {
   const usernameRef = useRef(null)
   const [password, setPassword] = useState('')
   const [msg, setMsg] = useState(null)
+  const [fieldErrors, setFieldErrors] = useState({})
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const isAuth = useSelector((state) => state.user.logged)
@@ -22,8 +24,21 @@ const Login = () => {
   const ingresar = async (e) => {
     e.preventDefault()
     setMsg(null)
+    setFieldErrors({})
+    
     const usuario = usernameRef.current.value
-    const result = await authService.login({ username: usuario, password })
+    const datosLogin = { username: usuario, password }
+    
+    // Validar con Joi antes de enviar
+    const validation = validateAuth(loginSchema, datosLogin)
+    
+    if (!validation.valid) {
+      setFieldErrors(validation.errors)
+      setMsg({ type: 'error', text: 'Por favor corrige los errores en el formulario' })
+      return
+    }
+    
+    const result = await authService.login(datosLogin)
     if (result.success && result.data.token) {
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', usuario)
@@ -39,16 +54,29 @@ const Login = () => {
       <header>
         <h1>Login</h1>
       </header>
-      <form>
+      <form onSubmit={ingresar}>
         <div className="form-group">
           <label htmlFor="username">Usuario:</label>
-          <input type="text" id="username" ref={usernameRef} />
+          <input 
+            type="text" 
+            id="username" 
+            ref={usernameRef}
+            className={fieldErrors.username ? 'input-error' : ''}
+          />
+          {fieldErrors.username && <span className="error-text">{fieldErrors.username}</span>}
         </div>
         <div className="form-group">
           <label htmlFor="password">Contraseña:</label>
-          <input type="password" id="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input 
+            type="password" 
+            id="password" 
+            value={password} 
+            onChange={(e) => setPassword(e.target.value)}
+            className={fieldErrors.password ? 'input-error' : ''}
+          />
+          {fieldErrors.password && <span className="error-text">{fieldErrors.password}</span>}
         </div>
-        <button type="button" onClick={ingresar}>Ingresar</button>
+        <button type="submit">Ingresar</button>
       </form>
       {msg && <div className={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</div>}
       <p className="register-link">¿No tienes cuenta? <Link to="/registro">Regístrate aquí</Link></p>

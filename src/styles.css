@@ -455,3 +455,27 @@ section h3 {
         height: 300px;
     }
 }
+
+/* Estilos para validación de formularios */
+.input-error {
+    border-color: #e74c3c !important;
+    background-color: #ffe6e6 !important;
+}
+
+.error-text {
+    display: block;
+    color: #e74c3c;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+    font-weight: 500;
+}
+
+.form-group {
+    position: relative;
+    margin-bottom: 1.25rem;
+}
+
+.form-group input.input-error:focus {
+    border-color: #c0392b;
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.1);
+}
