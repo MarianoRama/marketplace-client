@@ -3,13 +3,10 @@ import axios from 'axios';
 
 // Productos endpoints
 export const productosService = {
-    // GET /v1/productos/ - Listar productos (requiere auth)
-    // GET /v1/productos/ - Listar productos (requiere auth)
+
     // params puede incluir:
-    //  - filtro: 'todos' | 'semana' | 'mes' | 'rango'
-    //  - desde: ISO date string (ej: 2025-11-01)
-    //  - hasta: ISO date string
-    // Devuelve { success: true, data: [...productos], meta: { filtro, total, desde, hasta } }
+    //  - fecha: 'todos' | 'semana' | 'mes' | 'rango'
+
     listar: async (params = {}) => {
         try {
             const response = await api.get('/v1/productos/', { params });
@@ -20,11 +17,10 @@ export const productosService = {
                 return { success: true, data: payload, meta: null };
             }
 
-            // Si devuelve { productos: [...], filtro, total }
             if (payload && Array.isArray(payload.productos)) {
                 const productos = payload.productos;
                 const meta = {
-                    filtro: payload.filtro || params.filtro || null,
+                    filtro: payload.filtro || payload.fecha || params.fecha || params.filtro || null,
                     total: typeof payload.total === 'number' ? payload.total : productos.length,
                     desde: payload.desde || params.desde || null,
                     hasta: payload.hasta || params.hasta || null

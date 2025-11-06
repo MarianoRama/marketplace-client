@@ -2,15 +2,34 @@ import api from './api';
 
 // Usuarios endpoints
 export const usuariosService = {
-    // PATCH /v1/usuarios/cambio-plan - Cambiar plan de usuario
+    // POST /v1/usuarios/cambio-plan - Cambiar plan de usuario
     cambioPlan: async () => {
+        const path = '/v1/usuarios/cambio-plan';
         try {
-            const response = await api.patch('/v1/usuarios/cambio-plan');
+            const response = await api.post(path);
             return { success: true, data: response.data };
         } catch (error) {
-            return { 
-                success: false, 
-                error: error.response?.data?.error || error.message 
+            const status = error.response?.status;
+            const raw = error.response?.data;
+            if (status === 404) {
+                try {
+                    const respPatch = await api.patch(path);
+                    return { success: true, data: respPatch.data };
+                } catch (errPatch) {
+                    return {
+                        success: false,
+                        error: errPatch.response?.data?.error || errPatch.message,
+                        status: errPatch.response?.status,
+                        raw: errPatch.response?.data
+                    };
+                }
+            }
+
+            return {
+                success: false,
+                error: raw?.error || error.message,
+                status,
+                raw
             };
         }
     }

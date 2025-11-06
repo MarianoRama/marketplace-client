@@ -11,36 +11,34 @@ const Dashboard = () => {
   const [informe, setInforme] = useState(null)
   const [loading, setLoading] = useState(false)
   const [loadingPublicos, setLoadingPublicos] = useState(false)
-  // Filtros por fecha
-  const [filtro, setFiltro] = useState('todos') // 'todos' | 'semana' | 'mes' | 'rango'
-  const [desde, setDesde] = useState('') // yyyy-mm-dd
-  const [hasta, setHasta] = useState('') // yyyy-mm-dd
+  // Filtros por fecha (solo: todos | semana | mes)
+  const [filtro, setFiltro] = useState('todos') // 'todos' | 'semana' | 'mes'
   const [totalProductos, setTotalProductos] = useState(null)
   const [nuevo, setNuevo] = useState({ nombre: '', descripcion: '', precio: '', categoria: '' })
   const [editando, setEditando] = useState(null)
 
   useEffect(() => {
+    // Si no hay token, redirigir al login
+    const token = localStorage.getItem('token')
+    if (!token) {
+      window.location.href = '/'
+      return
+    }
+
     // Cargar datos iniciales: histórico por defecto
     fetchProductos('todos')
     fetchPublicos()
     fetchCategorias()
+    fetchInformeUso()
   }, [])
 
-  // filtroParam: 'todos'|'semana'|'mes'|'rango'
-  // opcionalmente pasar desde/hasta como yyyy-mm-dd
-  const fetchProductos = async (filtroParam = 'todos', desdeParam = '', hastaParam = '') => {
+  // filtroParam: 'todos'|'semana'|'mes'
+  const fetchProductos = async (filtroParam = 'todos') => {
     setLoading(true)
     // guardar estado
     setFiltro(filtroParam)
-    if (desdeParam) setDesde(desdeParam)
-    if (hastaParam) setHasta(hastaParam)
 
-    // Construir params para el servicio
-    const params = { filtro: filtroParam }
-    if (filtroParam === 'rango') {
-      if (desdeParam) params.desde = desdeParam
-      if (hastaParam) params.hasta = hastaParam
-    }
+  const params = { fecha: filtroParam }
 
     const result = await productosService.listar(params)
     setLoading(false)
@@ -49,9 +47,6 @@ const Dashboard = () => {
       setProductos(result.data || [])
       if (result.meta) {
         setTotalProductos(typeof result.meta.total === 'number' ? result.meta.total : (Array.isArray(result.data) ? result.data.length : 0))
-        // llenar desde/hasta desde meta si vienen
-        if (result.meta.desde) setDesde(result.meta.desde)
-        if (result.meta.hasta) setHasta(result.meta.hasta)
       } else {
         setTotalProductos(Array.isArray(result.data) ? result.data.length : 0)
       }
@@ -114,6 +109,30 @@ const Dashboard = () => {
     } else {
       const errorMsg = typeof result.error === 'string' ? result.error : (result.error && result.error.message) || 'Error al obtener informe de uso'
       setMsg({ type: 'error', text: errorMsg })
+    }
+  }
+
+  const handleCambioPlan = async () => {
+    setMsg(null)
+    try {
+      setLoading(true)
+      console.log('Intentando cambio de plan -> POST /v1/usuarios/cambio-plan')
+      const result = await usuariosService.cambioPlan()
+      setLoading(false)
+      console.log('Resultado cambioPlan:', result)
+      if (result.success) {
+        setMsg({ type: 'success', text: 'Plan actualizado correctamente' })
+        // refrescar informe para mostrar nuevo plan/valores
+        await fetchInformeUso()
+      } else {
+        const errorMsg = typeof result.error === 'string' ? result.error : (result.error && (result.error.message || result.error)) || 'Error al cambiar plan'
+        setMsg({ type: 'error', text: `${errorMsg}${result.status ? ' (Status: ' + result.status + ')' : ''}` })
+        console.error('Error cambioPlan raw:', result.raw || result.error)
+      }
+    } catch (err) {
+      setLoading(false)
+      console.error('Exception cambioPlan:', err)
+      setMsg({ type: 'error', text: err.message || 'Error al cambiar plan' })
     }
   }
 
@@ -210,7 +229,22 @@ const Dashboard = () => {
 
   return (
     <div className="container dashboard-container">
-      <h2>Dashboard de Productos</h2>
+      <div className="dashboard-header">
+        <h2>Dashboard de Productos</h2>
+        {/* Mostrar el botón de cambio sólo si el usuario NO es premium */}
+        {!(informe && informe.plan === 'premium') && (
+          <button
+            className="btn-change-plan"
+            onClick={() => {
+              if (!window.confirm('¿Seguro que querés cambiar el plan a premium?')) return
+              handleCambioPlan()
+            }}
+            disabled={loading}
+          >
+            Cambiar a premium
+          </button>
+        )}
+      </div>
       {msg && <div className={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</div>}
 
       <section className="create-section">
@@ -272,19 +306,6 @@ const Dashboard = () => {
             <button disabled={loading} onClick={() => fetchProductos('todos')} className={filtro === 'todos' ? 'active' : ''}>Histórico</button>
             <button disabled={loading} onClick={() => fetchProductos('semana')} className={filtro === 'semana' ? 'active' : ''}>Última semana</button>
             <button disabled={loading} onClick={() => fetchProductos('mes')} className={filtro === 'mes' ? 'active' : ''}>Último mes</button>
-            <button disabled={loading} onClick={() => fetchProductos('rango', desde, hasta)} className={filtro === 'rango' ? 'active' : ''}>Rango</button>
-          </div>
-
-          <div className="filtros-dates">
-            <label>
-              Desde:
-              <input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} />
-            </label>
-            <label>
-              Hasta:
-              <input type="date" value={hasta} onChange={(e) => setHasta(e.target.value)} />
-            </label>
-            <button disabled={loading} onClick={() => fetchProductos('rango', desde, hasta)}>Aplicar rango</button>
           </div>
 
           <div className="productos-meta">
@@ -292,12 +313,12 @@ const Dashboard = () => {
             {totalProductos !== null && <span className="meta-count"> Total: {totalProductos}</span>}
           </div>
 
-          <button onClick={() => fetchProductos(filtro || 'todos', desde, hasta)} disabled={loading}>
+          <button onClick={() => fetchProductos(filtro || 'todos')} disabled={loading}>
             {loading ? 'Cargando...' : '🔄 Refrescar'}
           </button>
         </div>
         <div className="informe-uso-row">
-          <button onClick={fetchInformeUso} disabled={loading}>Ver informe de uso</button>
+          <button onClick={() => (informe ? setInforme(null) : fetchInformeUso())} disabled={loading}>{informe ? 'Ocultar informe' : 'Ver informe de uso'}</button>
           {informe && (
             <div className="informe-card">
               <p><strong>Usuario:</strong> {informe.usuario}</p>
