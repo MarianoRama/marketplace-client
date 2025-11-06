@@ -1,0 +1,69 @@
+{
+    "nombre": "Obligatorio App",
+    "login": {
+        "title": "Login",
+        "usuario": "Username:",
+        "contrasena": "Password:",
+        "ingresar": "Sign in",
+        "noCuenta": "Don't have an account?",
+        "registrate": "Register here",
+        "porFavorCorrige": "Please correct the form errors",
+        "errorLogin": "Login error"
+    },
+    "registro": {
+        "title": "Register",
+        "registrarse": "Register",
+        "yaTienesCuenta": "Already have an account? Sign in here",
+        "registroExitoso": "Registration successful",
+        "errorRegistro": "Registration error"
+    },
+    "dashboard": {
+        "title": "Products Dashboard",
+        "crearNuevo": "Create New Product",
+        "nombreProductoPlaceholder": "Product name",
+        "descripcionPlaceholder": "Description",
+        "precioPlaceholder": "Price",
+        "seleccionarCategoria": "Select category",
+        "crearProductoBtn": "Create Product",
+        "creando": "Creating...",
+        "misProductos": "My Products",
+        "historico": "All time",
+        "ultimaSemana": "Last week",
+        "ultimoMes": "Last month",
+        "refrescar": "Refresh",
+        "cargando": "Loading...",
+        "cargandoProductos": "Loading products...",
+        "publicos": "Public Products",
+        "refrescarPublicos": "Refresh publics",
+        "cargandoPublicos": "Loading public products...",
+        "filtro": "Filter: {{filtro}}",
+        "total": "Total: {{total}}",
+        "usuario": "User",
+        "plan": "Plan",
+        "cantidadProductos": "Number of products",
+        "limiteProductos": "Limit",
+        "productosRestantes": "Remaining products",
+        "uso": "Usage",
+        "graficasTitle": "Statistics and Analysis",
+        "noHayProductos": "No products. Create your first product!",
+        "emptyPublicos": "No public products available. Check the browser console for details."
+    },
+    "confirm": {
+        "cambioPlan": "Are you sure you want to change your plan to premium?"
+    },
+    "messages": {
+        "planActualizado": "Plan updated successfully",
+        "productoCreado": "Product created successfully",
+        "productoActualizado": "Product updated successfully",
+        "productoEliminado": "Product deleted successfully"
+    },
+    "buttons": {
+        "guardar": "Save",
+        "cancelar": "Cancel",
+        "editar": "Edit",
+        "eliminar": "Delete",
+        "cambiarPremium": "Upgrade to premium",
+        "verInforme": "View usage report",
+        "ocultarInforme": "Hide report"
+    }
+}

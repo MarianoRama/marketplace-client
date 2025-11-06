@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router'
 import { authService } from '../api'
 import { loguear } from '../features/user.slice'
 import { registerSchema, validateAuth } from '../validators/auth.validators'
+import { useTranslation } from 'react-i18next'
 
 const Registro = () => {
   const [username, setUsername] = useState('')
@@ -14,6 +15,7 @@ const Registro = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const isAuth = useSelector((state) => state.user.logged)
+  const { t } = useTranslation()
 
   // Si ya está logueado, redirigir al dashboard
   useEffect(() => {
@@ -34,7 +36,7 @@ const Registro = () => {
     
     if (!validation.valid) {
       setFieldErrors(validation.errors)
-      setMsg({ type: 'error', text: 'Por favor corrige los errores en el formulario' })
+      setMsg({ type: 'error', text: t('login.porFavorCorrige') })
       return
     }
 
@@ -46,18 +48,18 @@ const Registro = () => {
       setMsg({ type: 'success', text: 'Registro exitoso' })
       navigate('/dashboard')
     } else {
-      setMsg({ type: 'error', text: result.error || 'Error en el registro' })
+      setMsg({ type: 'error', text: result.error || t('registro.errorRegistro') })
     }
   }
 
   return (
     <div className="container auth-container">
       <header>
-        <h1>Registro</h1>
+        <h1>{t('registro.title')}</h1>
       </header>
       <form onSubmit={handleSubmit}>
         <div className="form-group">
-          <label htmlFor="username">Usuario:</label>
+          <label htmlFor="username">{t('login.usuario')}</label>
           <input 
             id="username" 
             value={username} 
@@ -67,7 +69,7 @@ const Registro = () => {
           {fieldErrors.username && <span className="error-text">{fieldErrors.username}</span>}
         </div>
         <div className="form-group">
-          <label htmlFor="password">Contraseña:</label>
+          <label htmlFor="password">{t('login.contrasena')}</label>
           <input 
             id="password" 
             type="password" 
@@ -78,7 +80,7 @@ const Registro = () => {
           {fieldErrors.password && <span className="error-text">{fieldErrors.password}</span>}
         </div>
         <div className="form-group">
-          <label htmlFor="confirm">Confirmar contraseña:</label>
+          <label htmlFor="confirm">{t('registro.confirmar') || 'Confirmar contraseña:'}</label>
           <input 
             id="confirm" 
             type="password" 
@@ -88,10 +90,10 @@ const Registro = () => {
           />
           {fieldErrors.confirmPassword && <span className="error-text">{fieldErrors.confirmPassword}</span>}
         </div>
-        <button type="submit">Registrarse</button>
+        <button type="submit">{t('registro.registrarse')}</button>
       </form>
       {msg && <div className={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</div>}
-      <p className="register-link">¿Ya tienes cuenta? <Link to="/">Inicia sesión aquí</Link></p>
+      <p className="register-link">{t('registro.yaTienesCuenta')} <Link to="/">{t('login.ingresar')}</Link></p>
     </div>
   )
 }

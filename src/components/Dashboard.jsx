@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { productosService, categoriasService, usuariosService } from '../api'
 import GraficaProductosCategoria from './GraficaProductosCategoria'
 import GraficaProductosPrecio from './GraficaProductosPrecio'
@@ -16,6 +17,7 @@ const Dashboard = () => {
   const [totalProductos, setTotalProductos] = useState(null)
   const [nuevo, setNuevo] = useState({ nombre: '', descripcion: '', precio: '', categoria: '' })
   const [editando, setEditando] = useState(null)
+  const { t } = useTranslation()
 
   useEffect(() => {
     // Si no hay token, redirigir al login
@@ -121,7 +123,7 @@ const Dashboard = () => {
       setLoading(false)
       console.log('Resultado cambioPlan:', result)
       if (result.success) {
-        setMsg({ type: 'success', text: 'Plan actualizado correctamente' })
+          setMsg({ type: 'success', text: t('messages.planActualizado') })
         // refrescar informe para mostrar nuevo plan/valores
         await fetchInformeUso()
       } else {
@@ -161,7 +163,7 @@ const Dashboard = () => {
     setLoading(false)
     
     if (result.success) {
-      setMsg({ type: 'success', text: 'Producto creado exitosamente' })
+  setMsg({ type: 'success', text: t('messages.productoCreado') })
       fetchProductos()
       // Resetear form manteniendo categoría seleccionada
       setNuevo({ nombre: '', descripcion: '', precio: '', categoria: nuevo.categoria })
@@ -201,7 +203,7 @@ const Dashboard = () => {
     setLoading(false)
     
     if (result.success) {
-      setMsg({ type: 'success', text: 'Producto actualizado exitosamente' })
+  setMsg({ type: 'success', text: t('messages.productoActualizado') })
       fetchProductos()
       setEditando(null)
     } else {
@@ -220,7 +222,7 @@ const Dashboard = () => {
     setLoading(false)
     
     if (result.success) {
-      setMsg({ type: 'success', text: 'Producto eliminado exitosamente' })
+  setMsg({ type: 'success', text: t('messages.productoEliminado') })
       fetchProductos()
     } else {
       setMsg({ type: 'error', text: result.error || 'Error al eliminar producto' })
@@ -230,30 +232,30 @@ const Dashboard = () => {
   return (
     <div className="container dashboard-container">
       <div className="dashboard-header">
-        <h2>Dashboard de Productos</h2>
+        <h2>{t('dashboard.title')}</h2>
         {/* Mostrar el botón de cambio sólo si el usuario NO es premium */}
         {!(informe && informe.plan === 'premium') && (
           <button
             className="btn-change-plan"
             onClick={() => {
-              if (!window.confirm('¿Seguro que querés cambiar el plan a premium?')) return
+              if (!window.confirm(t('confirm.cambioPlan'))) return
               handleCambioPlan()
             }}
             disabled={loading}
           >
-            Cambiar a premium
+            {t('buttons.cambiarPremium')}
           </button>
         )}
       </div>
       {msg && <div className={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</div>}
 
       <section className="create-section">
-        <h3>✨ Crear Nuevo Producto</h3>
+        <h3>✨ {t('dashboard.crearNuevo')}</h3>
         <form onSubmit={crear}>
           <div className="form-row">
             <input 
               type="text"
-              placeholder="Nombre del producto" 
+              placeholder={t('dashboard.nombreProductoPlaceholder')}
               value={nuevo.nombre} 
               onChange={(e) => setNuevo({ ...nuevo, nombre: e.target.value })} 
               required 
@@ -261,7 +263,7 @@ const Dashboard = () => {
             />
             <input 
               type="text"
-              placeholder="Descripción" 
+              placeholder={t('dashboard.descripcionPlaceholder')}
               value={nuevo.descripcion} 
               onChange={(e) => setNuevo({ ...nuevo, descripcion: e.target.value })} 
               disabled={loading}
@@ -270,7 +272,7 @@ const Dashboard = () => {
           <div className="form-row">
             <input 
               type="number"
-              placeholder="Precio" 
+              placeholder={t('dashboard.precioPlaceholder')}
               value={nuevo.precio} 
               onChange={(e) => setNuevo({ ...nuevo, precio: e.target.value })} 
               required
@@ -284,7 +286,7 @@ const Dashboard = () => {
               required
               disabled={loading}
             >
-              <option value="">Seleccionar categoría</option>
+              <option value="">{t('dashboard.seleccionarCategoria')}</option>
               {categorias.map((cat) => (
                 <option key={cat._id} value={cat._id}>
                   {cat.nombre}
@@ -293,42 +295,42 @@ const Dashboard = () => {
             </select>
           </div>
           <button type="submit" disabled={loading}>
-            {loading ? 'Creando...' : 'Crear Producto'}
+            {loading ? t('dashboard.creando') : t('dashboard.crearProductoBtn')}
           </button>
         </form>
       </section>
 
       <section className="list-section">
-        <h3>📦 Mis Productos</h3>
+  <h3>📦 {t('dashboard.misProductos')}</h3>
 
         <div className="filtros-row">
           <div className="filtros-buttons">
-            <button disabled={loading} onClick={() => fetchProductos('todos')} className={filtro === 'todos' ? 'active' : ''}>Histórico</button>
-            <button disabled={loading} onClick={() => fetchProductos('semana')} className={filtro === 'semana' ? 'active' : ''}>Última semana</button>
-            <button disabled={loading} onClick={() => fetchProductos('mes')} className={filtro === 'mes' ? 'active' : ''}>Último mes</button>
+            <button disabled={loading} onClick={() => fetchProductos('todos')} className={filtro === 'todos' ? 'active' : ''}>{t('dashboard.historico')}</button>
+            <button disabled={loading} onClick={() => fetchProductos('semana')} className={filtro === 'semana' ? 'active' : ''}>{t('dashboard.ultimaSemana')}</button>
+            <button disabled={loading} onClick={() => fetchProductos('mes')} className={filtro === 'mes' ? 'active' : ''}>{t('dashboard.ultimoMes')}</button>
           </div>
 
           <div className="productos-meta">
-            {filtro && <span className="meta-badge">Filtro: {filtro}</span>}
-            {totalProductos !== null && <span className="meta-count"> Total: {totalProductos}</span>}
+            {filtro && <span className="meta-badge">{t('dashboard.filtro', { filtro })}</span>}
+            {totalProductos !== null && <span className="meta-count"> {t('dashboard.total', { total: totalProductos })}</span>}
           </div>
 
           <button onClick={() => fetchProductos(filtro || 'todos')} disabled={loading}>
-            {loading ? 'Cargando...' : '🔄 Refrescar'}
+            {loading ? t('dashboard.cargando') : `🔄 ${t('dashboard.refrescar')}`}
           </button>
         </div>
         <div className="informe-uso-row">
-          <button onClick={() => (informe ? setInforme(null) : fetchInformeUso())} disabled={loading}>{informe ? 'Ocultar informe' : 'Ver informe de uso'}</button>
+          <button onClick={() => (informe ? setInforme(null) : fetchInformeUso())} disabled={loading}>{informe ? t('buttons.ocultarInforme') : t('buttons.verInforme')}</button>
           {informe && (
             <div className="informe-card">
-              <p><strong>Usuario:</strong> {informe.usuario}</p>
-              <p><strong>Plan:</strong> {informe.plan}</p>
-              <p><strong>Cantidad de productos:</strong> {informe.cantidadProductos}</p>
+              <p><strong>{t('dashboard.usuario')}:</strong> {informe.usuario}</p>
+              <p><strong>{t('dashboard.plan')}:</strong> {informe.plan}</p>
+              <p><strong>{t('dashboard.cantidadProductos')}:</strong> {informe.cantidadProductos}</p>
               {informe.limiteProductos !== undefined && (
                 <>
-                  <p><strong>Límite:</strong> {informe.limiteProductos}</p>
-                  <p><strong>Productos restantes:</strong> {informe.productosRestantes}</p>
-                  <p><strong>Uso:</strong> {informe.porcentajeUso}</p>
+                  <p><strong>{t('dashboard.limiteProductos')}:</strong> {informe.limiteProductos}</p>
+                  <p><strong>{t('dashboard.productosRestantes')}:</strong> {informe.productosRestantes}</p>
+                  <p><strong>{t('dashboard.uso')}:</strong> {informe.porcentajeUso}</p>
                 </>
               )}
               {informe.mensaje && <p>{informe.mensaje}</p>}
@@ -338,7 +340,7 @@ const Dashboard = () => {
           </div>
 
         {loading ? (
-          <p className="loading-text">Cargando productos...</p>
+          <p className="loading-text">{t('dashboard.cargandoProductos')}</p>
         ) : (
           <div className="productos-grid">
             {Array.isArray(productos) && productos.length > 0 ? (
@@ -351,20 +353,20 @@ const Dashboard = () => {
                         value={editando.nombre}
                         onChange={(e) => setEditando({ ...editando, nombre: e.target.value })}
                         required
-                        placeholder="Nombre"
+                        placeholder={t('dashboard.nombreProductoPlaceholder')}
                       />
                       <input
                         type="text"
                         value={editando.descripcion}
                         onChange={(e) => setEditando({ ...editando, descripcion: e.target.value })}
-                        placeholder="Descripción"
+                        placeholder={t('dashboard.descripcionPlaceholder')}
                       />
                       <input
                         type="number"
                         value={editando.precio}
                         onChange={(e) => setEditando({ ...editando, precio: e.target.value })}
                         required
-                        placeholder="Precio"
+                        placeholder={t('dashboard.precioPlaceholder')}
                         min="0"
                         step="0.01"
                       />
@@ -373,7 +375,7 @@ const Dashboard = () => {
                         onChange={(e) => setEditando({ ...editando, categoria: e.target.value })}
                         required
                       >
-                        <option value="">Seleccionar categoría</option>
+                        <option value="">{t('dashboard.seleccionarCategoria')}</option>
                         {categorias.map((cat) => (
                           <option key={cat._id} value={cat._id}>
                             {cat.nombre}
@@ -381,8 +383,8 @@ const Dashboard = () => {
                         ))}
                       </select>
                       <div className="edit-buttons">
-                        <button type="submit" className="btn-save">💾 Guardar</button>
-                        <button type="button" onClick={cancelarEdicion} className="btn-cancel">❌ Cancelar</button>
+                        <button type="submit" className="btn-save">💾 {t('buttons.guardar')}</button>
+                        <button type="button" onClick={cancelarEdicion} className="btn-cancel">❌ {t('buttons.cancelar')}</button>
                       </div>
                     </form>
                   ) : (
@@ -393,10 +395,10 @@ const Dashboard = () => {
                       {p.categoria && <span className="categoria-badge">{p.categoria.nombre || p.categoria}</span>}
                       <div className="card-actions">
                         <button onClick={() => iniciarEdicion(p)} className="btn-edit" disabled={loading}>
-                          ✏️ Editar
+                          ✏️ {t('buttons.editar')}
                         </button>
                         <button onClick={() => eliminar(p._id, p.nombre)} className="btn-delete" disabled={loading}>
-                          🗑️ Eliminar
+                          🗑️ {t('buttons.eliminar')}
                         </button>
                       </div>
                     </>
@@ -404,7 +406,7 @@ const Dashboard = () => {
                 </div>
               ))
             ) : (
-              <p className="empty-message">No hay productos. ¡Crea tu primer producto!</p>
+              <p className="empty-message">{t('dashboard.noHayProductos')}</p>
             )}
           </div>
         )}
@@ -415,7 +417,7 @@ const Dashboard = () => {
         <section className="graficas-section">
           <h2>
             <span>📈</span>
-            Estadísticas y Análisis
+            {t('dashboard.graficasTitle')}
           </h2>
           <div className="graficas-container">
             <GraficaProductosCategoria 
@@ -430,12 +432,12 @@ const Dashboard = () => {
       )}
 
       <section className="list-section">
-        <h3>🌍 Productos Públicos</h3>
+        <h3>🌍 {t('dashboard.publicos')}</h3>
         <button onClick={fetchPublicos} disabled={loadingPublicos}>
-          {loadingPublicos ? 'Cargando...' : '🔄 Refrescar públicos'}
+          {loadingPublicos ? t('dashboard.cargandoPublicos') : `🔄 ${t('dashboard.refrescarPublicos')}`}
         </button>
         {loadingPublicos ? (
-          <p className="loading-text">Cargando productos públicos...</p>
+          <p className="loading-text">{t('dashboard.cargandoPublicos')}</p>
         ) : (
           <div className="productos-grid">
             {Array.isArray(publicos) && publicos.length > 0 ? (

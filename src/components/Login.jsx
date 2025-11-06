@@ -4,6 +4,7 @@ import { useNavigate, Link } from 'react-router'
 import { authService } from '../api'
 import { loguear } from '../features/user.slice'
 import { loginSchema, validateAuth } from '../validators/auth.validators'
+import { useTranslation } from 'react-i18next'
 
 const Login = () => {
   const usernameRef = useRef(null)
@@ -13,6 +14,7 @@ const Login = () => {
   const dispatch = useDispatch()
   const navigate = useNavigate()
   const isAuth = useSelector((state) => state.user.logged)
+  const { t } = useTranslation()
 
   // Si ya está logueado, redirigir al dashboard
   useEffect(() => {
@@ -34,7 +36,7 @@ const Login = () => {
     
     if (!validation.valid) {
       setFieldErrors(validation.errors)
-      setMsg({ type: 'error', text: 'Por favor corrige los errores en el formulario' })
+      setMsg({ type: 'error', text: t('login.porFavorCorrige') })
       return
     }
     
@@ -45,18 +47,18 @@ const Login = () => {
       dispatch(loguear())
       navigate('/dashboard')
     } else {
-      setMsg({ type: 'error', text: result.error || 'Error en el login' })
+      setMsg({ type: 'error', text: result.error || t('login.errorLogin') })
     }
   }
 
   return (
     <div className="container auth-container">
       <header>
-        <h1>Login</h1>
+        <h1>{t('login.title')}</h1>
       </header>
       <form onSubmit={ingresar}>
         <div className="form-group">
-          <label htmlFor="username">Usuario:</label>
+          <label htmlFor="username">{t('login.usuario')}</label>
           <input 
             type="text" 
             id="username" 
@@ -66,7 +68,7 @@ const Login = () => {
           {fieldErrors.username && <span className="error-text">{fieldErrors.username}</span>}
         </div>
         <div className="form-group">
-          <label htmlFor="password">Contraseña:</label>
+          <label htmlFor="password">{t('login.contrasena')}</label>
           <input 
             type="password" 
             id="password" 
@@ -76,10 +78,10 @@ const Login = () => {
           />
           {fieldErrors.password && <span className="error-text">{fieldErrors.password}</span>}
         </div>
-        <button type="submit">Ingresar</button>
+        <button type="submit">{t('login.ingresar')}</button>
       </form>
       {msg && <div className={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</div>}
-      <p className="register-link">¿No tienes cuenta? <Link to="/registro">Regístrate aquí</Link></p>
+      <p className="register-link">{t('login.noCuenta')} <Link to="/registro">{t('login.registrate')}</Link></p>
     </div>
   )
 }

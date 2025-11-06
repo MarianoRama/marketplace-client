@@ -12,6 +12,9 @@ api.interceptors.request.use(
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
         }
+        // Incluir el idioma seleccionado en las peticiones para que el backend pueda localizar mensajes
+        const idioma = localStorage.getItem('idioma') || 'es';
+        config.headers['Accept-Language'] = idioma;
         return config;
     },
     (error) => {

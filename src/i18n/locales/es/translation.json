@@ -1,0 +1,70 @@
+{
+    "nombre": "Obligatorio App",
+    "login": {
+        "title": "Iniciar sesión",
+        "usuario": "Usuario:",
+        "contrasena": "Contraseña:",
+        "ingresar": "Ingresar",
+        "noCuenta": "¿No tienes cuenta?",
+        "registrate": "Regístrate aquí",
+        "porFavorCorrige": "Por favor corrige los errores en el formulario",
+        "errorLogin": "Error en el login"
+    },
+    "registro": {
+        "title": "Registro",
+        "registrarse": "Registrarse",
+        "yaTienesCuenta": "¿Ya tienes cuenta? Inicia sesión aquí",
+        "registroExitoso": "Registro exitoso",
+        "errorRegistro": "Error en el registro",
+        "confirmar": "Confirmar contraseña:"
+    },
+    "dashboard": {
+        "title": "Dashboard de Productos",
+        "crearNuevo": "Crear Nuevo Producto",
+        "nombreProductoPlaceholder": "Nombre del producto",
+        "descripcionPlaceholder": "Descripción",
+        "precioPlaceholder": "Precio",
+        "seleccionarCategoria": "Seleccionar categoría",
+        "crearProductoBtn": "Crear Producto",
+        "creando": "Creando...",
+        "misProductos": "Mis Productos",
+        "historico": "Histórico",
+        "ultimaSemana": "Última semana",
+        "ultimoMes": "Último mes",
+        "refrescar": "Refrescar",
+        "cargando": "Cargando...",
+        "cargandoProductos": "Cargando productos...",
+        "publicos": "Productos Públicos",
+        "refrescarPublicos": "Refrescar públicos",
+        "cargandoPublicos": "Cargando productos públicos...",
+        "filtro": "Filtro: {{filtro}}",
+        "total": "Total: {{total}}",
+        "usuario": "Usuario",
+        "plan": "Plan",
+        "cantidadProductos": "Cantidad de productos",
+        "limiteProductos": "Límite",
+        "productosRestantes": "Productos restantes",
+        "uso": "Uso",
+        "graficasTitle": "Estadísticas y Análisis",
+        "noHayProductos": "No hay productos. ¡Crea tu primer producto!",
+        "emptyPublicos": "No hay productos públicos disponibles. Verifica la consola del navegador para más detalles."
+    },
+    "confirm": {
+        "cambioPlan": "¿Seguro que querés cambiar el plan a premium?"
+    },
+    "messages": {
+        "planActualizado": "Plan actualizado correctamente",
+        "productoCreado": "Producto creado exitosamente",
+        "productoActualizado": "Producto actualizado exitosamente",
+        "productoEliminado": "Producto eliminado exitosamente"
+    },
+    "buttons": {
+        "guardar": "Guardar",
+        "cancelar": "Cancelar",
+        "editar": "Editar",
+        "eliminar": "Eliminar",
+        "cambiarPremium": "Cambiar a premium",
+        "verInforme": "Ver informe de uso",
+        "ocultarInforme": "Ocultar informe"
+    }
+}
