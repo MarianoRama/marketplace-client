@@ -21,8 +21,11 @@ export const productosService = {
     // Agregar logs y devolver más información en caso de error para facilitar depuración.
     listarPublicos: async () => {
         try {
-            // Petición relativa: en desarrollo Vite la proxea al backend configurado en vite.config.js
-            const response = await axios.get('/v1/productos/publicos');
+            // En desarrollo usamos la petición relativa (Vite proxy).
+            // En producción debemos apuntar al backend público directamente.
+            const baseURL = import.meta.env.DEV ? '' : 'https://obligatorio-fs-five.vercel.app';
+            const url = `${baseURL}/v1/productos/publicos`;
+            const response = await axios.get(url);
             return { success: true, data: response.data };
         } catch (error) {
             // Registrar info útil en consola para ayudar a depurar desde el navegador

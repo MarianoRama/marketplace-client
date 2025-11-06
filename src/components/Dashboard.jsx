@@ -57,8 +57,18 @@ const Dashboard = () => {
     } else {
       console.error('Error al cargar productos públicos:', result.error)
       // Mostrar error más explícito si está disponible
-      const texto = result.error?.error || result.error || JSON.stringify(result.raw || result)
-      setMsg({ type: 'error', text: texto || 'Error al listar productos públicos' })
+        // Normalizar el error a string para evitar pasar objetos a JSX (provoca React error)
+        const rawError = result.error?.error || result.error || result.raw || result
+        let textoStr = ''
+        if (typeof rawError === 'string') {
+          textoStr = rawError
+        } else if (rawError && typeof rawError === 'object') {
+          textoStr = rawError.message || rawError.error || JSON.stringify(rawError)
+        } else {
+          textoStr = String(rawError)
+        }
+
+        setMsg({ type: 'error', text: textoStr || 'Error al listar productos públicos' })
     }
   }
 
