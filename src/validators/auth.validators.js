@@ -1,6 +1,6 @@
 import Joi from "joi";
 
-// Schema de validación para login -
+// Schema de validación para login
 export const loginSchema = Joi.object({
     username: Joi.string()
         .alphanum()
