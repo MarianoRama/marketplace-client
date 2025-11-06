@@ -18,7 +18,7 @@ const Dashboard = () => {
   useEffect(() => {
     // Cargar datos iniciales
     fetchProductos()
-    // fetchPublicos()  // Comentado temporalmente - causa 404 en producción
+    fetchPublicos()
     fetchCategorias()
   }, [])
 
@@ -35,15 +35,16 @@ const Dashboard = () => {
     }
   }
 
-  /* COMENTADO TEMPORALMENTE - CAUSA 404 EN PRODUCCIÓN
   const fetchPublicos = async () => {
     setLoadingPublicos(true)
     const result = await productosService.listarPublicos()
     setLoadingPublicos(false)
+    
     if (result.success) {
       // El backend puede devolver directamente un array o un objeto que contiene el array
-      console.log('Productos públicos recibidos (raw):', result)
+      console.log('Productos públicos recibidos:', result.data)
       let productosPublicos = []
+      
       if (Array.isArray(result.data)) {
         productosPublicos = result.data
       } else if (result.data && Array.isArray(result.data.productos)) {
@@ -53,28 +54,30 @@ const Dashboard = () => {
       } else if (result.data && Array.isArray(result.data.results)) {
         productosPublicos = result.data.results
       } else {
-        console.warn('Formato de respuesta inesperado al listar públicos:', result.data)
+        console.warn('Formato de respuesta inesperado:', result.data)
       }
 
       setPublicos(productosPublicos)
     } else {
       console.error('Error al cargar productos públicos:', result.error)
-      // Mostrar error más explícito si está disponible
-        // Normalizar el error a string para evitar pasar objetos a JSX (provoca React error)
-        const rawError = result.error?.error || result.error || result.raw || result
-        let textoStr = ''
-        if (typeof rawError === 'string') {
-          textoStr = rawError
-        } else if (rawError && typeof rawError === 'object') {
-          textoStr = rawError.message || rawError.error || JSON.stringify(rawError)
-        } else {
-          textoStr = String(rawError)
-        }
-
-        setMsg({ type: 'error', text: textoStr || 'Error al listar productos públicos' })
+      
+      // Normalizar el error a string para evitar pasar objetos a JSX (previene React error #31)
+      let errorText = 'Error al listar productos públicos'
+      
+      if (typeof result.error === 'string') {
+        errorText = result.error
+      } else if (result.error && typeof result.error === 'object') {
+        errorText = result.error.message || result.error.error || JSON.stringify(result.error)
+      }
+      
+      // Agregar info del status si está disponible
+      if (result.status) {
+        errorText += ` (Status: ${result.status})`
+      }
+      
+      setMsg({ type: 'error', text: errorText })
     }
   }
-  */
 
   const fetchCategorias = async () => {
     const result = await categoriasService.listar()
@@ -316,11 +319,9 @@ const Dashboard = () => {
             <GraficaProductosPrecio 
               productos={productos} 
             />
-            {/* Comentado temporalmente - relacionado con productos públicos
             <GraficaProductosPublicos 
               productos={productos} 
             />
-            */}
             <GraficaPromedioPreciosCategoria 
               productos={productos} 
               categorias={categorias} 
@@ -329,7 +330,6 @@ const Dashboard = () => {
         </section>
       )}
 
-      {/*
       <section className="list-section">
         <h3>🌍 Productos Públicos</h3>
         <button onClick={fetchPublicos} disabled={loadingPublicos}>
@@ -358,7 +358,6 @@ const Dashboard = () => {
           </div>
         )}
       </section>
-      */}
     </div>
   )
 }
