@@ -18,7 +18,7 @@ const Dashboard = () => {
   useEffect(() => {
     // Cargar datos iniciales
     fetchProductos()
-    fetchPublicos()
+    // fetchPublicos()  // Comentado temporalmente - causa 404 en producción
     fetchCategorias()
   }, [])
 
@@ -29,10 +29,13 @@ const Dashboard = () => {
     if (result.success) {
       setProductos(result.data || [])
     } else {
-      setMsg({ type: 'error', text: result.error || 'Error al listar productos' })
+      // Normalizar error a string
+      const errorMsg = typeof result.error === 'string' ? result.error : 'Error al listar productos'
+      setMsg({ type: 'error', text: errorMsg })
     }
   }
 
+  /* COMENTADO TEMPORALMENTE - CAUSA 404 EN PRODUCCIÓN
   const fetchPublicos = async () => {
     setLoadingPublicos(true)
     const result = await productosService.listarPublicos()
@@ -71,6 +74,7 @@ const Dashboard = () => {
         setMsg({ type: 'error', text: textoStr || 'Error al listar productos públicos' })
     }
   }
+  */
 
   const fetchCategorias = async () => {
     const result = await categoriasService.listar()
@@ -312,9 +316,11 @@ const Dashboard = () => {
             <GraficaProductosPrecio 
               productos={productos} 
             />
+            {/* Comentado temporalmente - relacionado con productos públicos
             <GraficaProductosPublicos 
               productos={productos} 
             />
+            */}
             <GraficaPromedioPreciosCategoria 
               productos={productos} 
               categorias={categorias} 
@@ -323,6 +329,7 @@ const Dashboard = () => {
         </section>
       )}
 
+      {/*
       <section className="list-section">
         <h3>🌍 Productos Públicos</h3>
         <button onClick={fetchPublicos} disabled={loadingPublicos}>
@@ -351,6 +358,7 @@ const Dashboard = () => {
           </div>
         )}
       </section>
+      */}
     </div>
   )
 }
