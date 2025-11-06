@@ -1,7 +1,10 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+// Verificar si hay un token guardado en localStorage al iniciar
+const tokenGuardado = localStorage.getItem('token');
+
 const initialState = {
-  logged: false,
+  logged: !!tokenGuardado, // Si hay token, el usuario está logueado
 };
 
 const userSlice = createSlice({
@@ -13,6 +16,9 @@ const userSlice = createSlice({
     },
     desloguear: (state) => {
       state.logged = false;
+      // Limpiar localStorage al hacer logout
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
     },
   },
 });

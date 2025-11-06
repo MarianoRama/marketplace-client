@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useDispatch } from 'react-redux'
+import { useState, useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, Link } from 'react-router'
 import { authService } from '../api'
 import { loguear } from '../features/user.slice'
@@ -11,6 +11,14 @@ const Registro = () => {
   const [msg, setMsg] = useState(null)
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const isAuth = useSelector((state) => state.user.logged)
+
+  // Si ya está logueado, redirigir al dashboard
+  useEffect(() => {
+    if (isAuth) {
+      navigate('/dashboard', { replace: true })
+    }
+  }, [isAuth, navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()

@@ -9,9 +9,7 @@ const Contenedor = () => {
   const navigate = useNavigate()
 
   const cerrarSesion = () => {
-    localStorage.removeItem('token')
-    localStorage.removeItem('user')
-    dispatch(desloguear())
+    dispatch(desloguear()) // Esto ya limpia localStorage (ver user.slice.js)
     navigate('/')
   }
 
