@@ -34,24 +34,21 @@ const Dashboard = () => {
     fetchInformeUso()
   }, [])
 
-  // filtroParam: 'todos'|'semana'|'mes'
+  // filtroParam: 'todos'|'semana'|'mes'|'historico'
   const fetchProductos = async (filtroParam = 'todos') => {
     setLoading(true)
     // guardar estado
     setFiltro(filtroParam)
 
-  const params = { fecha: filtroParam }
+    // Convertir 'todos' a null para el backend
+    const filtroFecha = filtroParam === 'todos' ? null : filtroParam
 
-    const result = await productosService.listar(params)
+    const result = await productosService.listar(filtroFecha)
     setLoading(false)
 
     if (result.success) {
       setProductos(result.data || [])
-      if (result.meta) {
-        setTotalProductos(typeof result.meta.total === 'number' ? result.meta.total : (Array.isArray(result.data) ? result.data.length : 0))
-      } else {
-        setTotalProductos(Array.isArray(result.data) ? result.data.length : 0)
-      }
+      setTotalProductos(Array.isArray(result.data) ? result.data.length : 0)
     } else {
       const errorMsg = typeof result.error === 'string' ? result.error : 'Error al listar productos'
       setMsg({ type: 'error', text: errorMsg })
@@ -118,10 +115,8 @@ const Dashboard = () => {
     setMsg(null)
     try {
       setLoading(true)
-      console.log('Intentando cambio de plan -> POST /v1/usuarios/cambio-plan')
       const result = await usuariosService.cambioPlan()
       setLoading(false)
-      console.log('Resultado cambioPlan:', result)
       if (result.success) {
           setMsg({ type: 'success', text: t('messages.planActualizado') })
         // refrescar informe para mostrar nuevo plan/valores
@@ -129,11 +124,9 @@ const Dashboard = () => {
       } else {
         const errorMsg = typeof result.error === 'string' ? result.error : (result.error && (result.error.message || result.error)) || 'Error al cambiar plan'
         setMsg({ type: 'error', text: `${errorMsg}${result.status ? ' (Status: ' + result.status + ')' : ''}` })
-        console.error('Error cambioPlan raw:', result.raw || result.error)
       }
     } catch (err) {
       setLoading(false)
-      console.error('Exception cambioPlan:', err)
       setMsg({ type: 'error', text: err.message || 'Error al cambiar plan' })
     }
   }
@@ -164,7 +157,7 @@ const Dashboard = () => {
     
     if (result.success) {
   setMsg({ type: 'success', text: t('messages.productoCreado') })
-      fetchProductos()
+      fetchProductos(filtro)
       // Resetear form manteniendo categoría seleccionada
       setNuevo({ nombre: '', descripcion: '', precio: '', categoria: nuevo.categoria })
     } else {
@@ -204,7 +197,7 @@ const Dashboard = () => {
     
     if (result.success) {
   setMsg({ type: 'success', text: t('messages.productoActualizado') })
-      fetchProductos()
+      fetchProductos(filtro)
       setEditando(null)
     } else {
       setMsg({ type: 'error', text: result.error || 'Error al actualizar producto' })
@@ -223,7 +216,7 @@ const Dashboard = () => {
     
     if (result.success) {
   setMsg({ type: 'success', text: t('messages.productoEliminado') })
-      fetchProductos()
+      fetchProductos(filtro)
     } else {
       setMsg({ type: 'error', text: result.error || 'Error al eliminar producto' })
     }
