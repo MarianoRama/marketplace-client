@@ -24,6 +24,7 @@
         "nombreProductoPlaceholder": "Product name",
         "descripcionPlaceholder": "Description",
         "precioPlaceholder": "Price",
+        "imagenProducto": "Product image",
         "seleccionarCategoria": "Select category",
         "crearProductoBtn": "Create Product",
         "creando": "Creating...",

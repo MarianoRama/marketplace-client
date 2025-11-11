@@ -28,12 +28,14 @@ const FormProducto = () => {
     const validTypes = ['image/jpeg', 'image/png', 'image/webp']
     if (!validTypes.includes(file.type)) {
       setUploadError('Solo se permiten imágenes JPG, PNG o WEBP')
+      e.target.value = '' // Limpiar el input
       return
     }
 
     // Validar tamaño (máx 2MB)
     if (file.size > 2 * 1024 * 1024) {
       setUploadError('La imagen no puede superar los 2MB')
+      e.target.value = '' // Limpiar el input
       return
     }
 
@@ -42,7 +44,7 @@ const FormProducto = () => {
 
     const formData = new FormData()
     formData.append('file', file)
-    formData.append('upload_preset', 'XXXXXXXXXXXX') // Configurar tu preset
+    formData.append('upload_preset', 'productos_preset') // Configurar tu preset en Cloudinary
     formData.append('cloud_name', 'didqbhxbo')
 
     try {
@@ -53,16 +55,23 @@ const FormProducto = () => {
           body: formData,
         }
       )
+      
+      if (!res.ok) {
+        throw new Error('Error en la respuesta del servidor')
+      }
+      
       const uploaded = await res.json()
       
       if (uploaded.secure_url) {
         setNuevo({ ...nuevo, imagen: uploaded.secure_url })
         setImagePreview(uploaded.secure_url)
+        e.target.value = '' // Limpiar el input después de subir exitosamente
       } else {
         throw new Error('No se recibió URL de imagen')
       }
     } catch (err) {
       setUploadError('Error al subir la imagen. Verifica tu configuración de Cloudinary.')
+      e.target.value = '' // Limpiar el input en caso de error
     } finally {
       setUploadingImage(false)
     }
@@ -150,93 +159,85 @@ const FormProducto = () => {
           </select>
         </div>
         
-        {/* Sección de imagen opcional */}
-        <div style={{ marginBottom: '20px' }}>
+        {/* Sección de imagen opcional - Patrón Clima */}
+        <div className="form-row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
           <label style={{ 
-            display: 'block', 
-            marginBottom: '10px', 
+            marginBottom: '8px', 
             fontWeight: 600, 
             color: '#273c75',
             fontSize: '0.95rem'
           }}>
-            📸 Imagen del producto (opcional)
+            📸 {t('dashboard.imagenProducto')} (opcional)
           </label>
           
-          <div style={{ display: 'flex', gap: '15px', alignItems: 'flex-start', flexWrap: 'wrap' }}>
-            {/* Input de URL */}
-            <div style={{ flex: '1', minWidth: '250px' }}>
-              <input 
-                type="url"
-                placeholder="URL de imagen en Cloudinary (opcional)"
-                value={nuevo.imagen} 
-                onChange={(e) => {
-                  setNuevo({ ...nuevo, imagen: e.target.value })
-                  setImagePreview(e.target.value)
-                  setUploadError(null)
-                }}
-                disabled={loading || uploadingImage}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '0.9rem'
-                }}
-              />
-              <p style={{ fontSize: '0.8rem', color: '#666', marginTop: '5px', marginBottom: 0 }}>
-                💡 Pega el link de Cloudinary o sube un archivo
-              </p>
-            </div>
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={handleImageUpload}
+            disabled={loading || uploadingImage}
+            style={{
+              padding: '10px',
+              borderRadius: '6px',
+              border: '1px solid #ddd',
+              fontSize: '0.9rem',
+              cursor: uploadingImage ? 'not-allowed' : 'pointer'
+            }}
+          />
+          
+          <p style={{ 
+            fontSize: '0.8rem', 
+            color: '#666', 
+            marginTop: '5px',
+            marginBottom: '10px' 
+          }}>
+            💡 Formatos: JPG, PNG, WEBP | Tamaño máx: 2MB
+          </p>
 
-            {/* Botón de subir archivo */}
-            <div>
-              <input
-                type="file"
-                id="imageUpload"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleImageUpload}
-                disabled={loading || uploadingImage}
-                style={{ display: 'none' }}
-              />
-              <label
-                htmlFor="imageUpload"
-                style={{
-                  display: 'inline-block',
-                  padding: '10px 20px',
-                  background: uploadingImage ? '#95a5a6' : '#2196f3',
-                  color: 'white',
-                  borderRadius: '6px',
-                  cursor: uploadingImage ? 'not-allowed' : 'pointer',
-                  fontSize: '0.9rem',
-                  fontWeight: 600,
-                  textAlign: 'center',
-                  whiteSpace: 'nowrap'
-                }}
-              >
-                {uploadingImage ? '⏳ Subiendo...' : '📤 Subir'}
-              </label>
-            </div>
-          </div>
+          {uploadingImage && (
+            <p style={{ 
+              color: '#2196f3', 
+              marginTop: 0,
+              fontSize: '0.9rem', 
+              fontWeight: 500 
+            }}>
+              ⏳ Subiendo imagen a Cloudinary...
+            </p>
+          )}
 
           {uploadError && (
-            <p style={{ color: '#e74c3c', marginTop: 10, fontSize: '0.9rem', fontWeight: 500 }}>
+            <p style={{ 
+              color: '#e74c3c', 
+              marginTop: 0,
+              fontSize: '0.9rem', 
+              fontWeight: 500 
+            }}>
               ⚠️ {uploadError}
             </p>
           )}
 
-          {/* Preview de la imagen o imagen por defecto */}
+          {/* Preview de la imagen */}
           {(imagePreview || nuevo.categoria) && (
             <div style={{ 
-              marginTop: '15px',
+              marginTop: '10px',
               padding: '15px',
               background: '#f8f9fa',
               borderRadius: '8px',
               border: '1px solid #e0e0e0'
             }}>
-              <p style={{ margin: '0 0 10px 0', fontWeight: 600, color: '#273c75', fontSize: '0.9rem' }}>
-                {imagePreview ? '✅ Preview de imagen' : '📦 Imagen por defecto'}
+              <p style={{ 
+                margin: '0 0 10px 0', 
+                fontWeight: 600, 
+                color: '#273c75', 
+                fontSize: '0.9rem' 
+              }}>
+                {imagePreview ? '✅ Imagen cargada' : '📦 Imagen por defecto'}
               </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '15px', flexWrap: 'wrap' }}>
+              <div style={{ 
+                display: 'flex', 
+                alignItems: 'center', 
+                gap: '15px', 
+                flexWrap: 'wrap' 
+              }}>
                 <img 
                   src={imagePreview || getDefaultImage(nuevo.categoria)}
                   alt="Preview"
