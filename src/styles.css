@@ -123,6 +123,28 @@ div[class*="Toastify"]:empty {
     margin: 0 !important;
 }
 
+/* Ocultar específicamente el contenedor section.Toastify solo cuando está vacío */
+section.Toastify:empty {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    visibility: hidden !important;
+}
+
+/* Asegurar que section.Toastify no genere espacio cuando no tiene toasts activos */
+section.Toastify:not(:has(*)) {
+    display: none !important;
+}
+
+/* Que section.Toastify sea transparente */
+section.Toastify {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+
 /* Evitar líneas blancas causadas por elementos vacíos */
 body > div:empty,
 #root > div:empty {
