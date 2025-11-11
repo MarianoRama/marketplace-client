@@ -1,8 +1,14 @@
 import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { crearProducto } from '../../features/productos.slice'
 
-const FormProducto = ({ categorias, onSubmit, loading }) => {
+const FormProducto = () => {
   const { t } = useTranslation()
+  const dispatch = useDispatch()
+  const { categorias } = useSelector(state => state.categorias)
+  const { loading } = useSelector(state => state.productos)
+  
   const [nuevo, setNuevo] = useState({ 
     nombre: '', 
     descripcion: '', 
@@ -56,7 +62,6 @@ const FormProducto = ({ categorias, onSubmit, loading }) => {
         throw new Error('No se recibió URL de imagen')
       }
     } catch (err) {
-      console.error('Error al subir imagen:', err)
       setUploadError('Error al subir la imagen. Verifica tu configuración de Cloudinary.')
     } finally {
       setUploadingImage(false)
@@ -65,7 +70,7 @@ const FormProducto = ({ categorias, onSubmit, loading }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    onSubmit(nuevo)
+    dispatch(crearProducto(nuevo))
     // Resetear formulario
     setNuevo({ nombre: '', descripcion: '', precio: '', imagen: '', categoria: nuevo.categoria })
     setImagePreview(null)

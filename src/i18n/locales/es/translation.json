@@ -8,7 +8,8 @@
         "noCuenta": "¿No tienes cuenta?",
         "registrate": "Regístrate aquí",
         "porFavorCorrige": "Por favor corrige los errores en el formulario",
-        "errorLogin": "Error en el login"
+        "errorLogin": "Error en el login. Verifica tus credenciales",
+        "loginExitoso": "Inicio de sesión exitoso"
     },
     "registro": {
         "title": "Registro",
@@ -37,6 +38,7 @@
         "publicos": "Productos Públicos",
         "refrescarPublicos": "Refrescar públicos",
         "cargandoPublicos": "Cargando productos públicos...",
+        "noHayPublicos": "No hay productos públicos disponibles",
         "filtro": "Filtro: {{filtro}}",
         "total": "Total: {{total}}",
         "usuario": "Usuario",

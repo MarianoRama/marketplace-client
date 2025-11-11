@@ -26,6 +26,7 @@
     justify-content: space-between;
     align-items: center;
     width: 100%;
+    gap: 15px;
 }
 
 .main-header .app-logo {
@@ -35,10 +36,33 @@
     color: #273c75;
     font-size: 1.5rem;
     font-weight: 700;
+    flex-shrink: 0;
 }
 
 .main-header .app-logo span {
     margin-left: 0.5rem;
+}
+
+.main-header .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.main-header select {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    background: white;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.main-header select:focus {
+    border-color: #273c75;
+    box-shadow: 0 0 5px rgba(39, 60, 117, 0.3);
 }
 
 .main-header .logout-btn {
@@ -53,6 +77,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    width: auto !important;
+    white-space: nowrap;
 }
 
 .main-header .logout-btn:hover {
@@ -67,6 +93,40 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+}
+
+/* Fix para contenedor de Toastify - eliminar líneas blancas */
+.Toastify__toast-container {
+    z-index: 9999;
+    position: fixed !important;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+.Toastify__toast-container--bottom-right {
+    bottom: 1rem;
+    right: 1rem;
+}
+
+.Toastify__toast {
+    font-family: 'Nunito', sans-serif;
+    margin-bottom: 0.5rem;
+}
+
+/* Eliminar completamente el espacio del div de Toastify cuando está vacío */
+div[class*="Toastify"]:empty {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Evitar líneas blancas causadas por elementos vacíos */
+body > div:empty,
+#root > div:empty {
+    display: none;
 }
 
 .container {
@@ -180,6 +240,7 @@ button:disabled {
 /* Dashboard específico */
 .dashboard-container {
     max-width: 1200px;
+    padding: 30px;
 }
 
 .dashboard-container h2 {
@@ -189,7 +250,7 @@ button:disabled {
 }
 
 section {
-    margin: 30px 0;
+    margin: 20px 0;
     padding: 25px;
     background: #f8f9fa;
     border-radius: 12px;
@@ -200,9 +261,26 @@ section h3 {
     margin-bottom: 20px;
     color: #273c75;
     font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 /* Formulario de crear producto */
+.create-section {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.create-section h3 {
+    color: #273c75;
+    margin-bottom: 20px;
+    font-size: 1.3rem;
+}
+
 .create-section form {
     display: flex;
     flex-direction: column;
@@ -242,12 +320,141 @@ section h3 {
     background: white;
 }
 
+.create-section button[type="submit"] {
+    width: 100%;
+    padding: 12px;
+    margin: 0;
+}
+
 /* Secciones de listado */
 .list-section button {
-    margin: 0 0 20px 0;
+    margin: 0 5px 10px 0;
     padding: 10px 20px;
     width: auto;
-    font-size: 1rem;
+    font-size: 0.9rem;
+}
+
+.list-section > button:first-of-type {
+    margin-top: 0;
+}
+
+/* Botón refrescar */
+button[disabled] {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Filtros de productos */
+.filtros-row {
+    margin-bottom: 20px;
+}
+
+.filtros-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.filtros-buttons button {
+    flex: 0 1 auto;
+    min-width: 110px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    width: auto !important;
+    margin: 0 !important;
+    background: #e0e0e0;
+    color: #333;
+}
+
+.filtros-buttons button.active {
+    background: #273c75;
+    color: white;
+}
+
+.filtros-buttons button:hover:not(:disabled) {
+    background: #40739e;
+    color: white;
+}
+
+.productos-meta {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.meta-badge,
+.meta-count {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #e3f2fd;
+    color: #1976d2;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.meta-count {
+    background: #f3e5f5;
+    color: #7b1fa2;
+}
+
+/* Botones de filtro más pequeños */
+.list-section .filter-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.list-section .filter-buttons button {
+    flex: 0 1 auto;
+    min-width: 120px;
+    padding: 10px 16px;
+}
+
+/* Dashboard Header */
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px 25px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    color: white;
+}
+
+.dashboard-header h2 {
+    margin: 0;
+    color: white;
+    font-size: 2rem;
+}
+
+.btn-change-plan {
+    background: white !important;
+    color: #667eea !important;
+    padding: 10px 20px !important;
+    font-size: 0.9rem !important;
+    font-weight: 600 !important;
+    border-radius: 8px !important;
+    width: auto !important;
+    margin: 0 !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.btn-change-plan:hover {
+    background: #f8f9fa !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.btn-change-plan:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
 }
 
 /* Grid de productos */
@@ -419,6 +626,24 @@ section h3 {
 
 /* Responsive */
 @media (max-width: 768px) {
+    .main-header .header-content {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .main-header .app-logo {
+        font-size: 1.2rem;
+    }
+    
+    .main-header .header-actions {
+        flex: 1;
+        justify-content: flex-end;
+    }
+    
+    .main-header .logout-btn span {
+        display: none;
+    }
+    
     .form-row {
         grid-template-columns: 1fr;
     }
@@ -426,51 +651,71 @@ section h3 {
     .productos-grid {
         grid-template-columns: 1fr;
     }
-}
-
-/* Estilos para Gráficas */
-.graficas-container {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 1.5rem;
-    margin-top: 2rem;
-    margin-bottom: 2rem;
-}
-
-.chart-container {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    height: 350px;
-    position: relative;
-}
-
-.graficas-section {
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 2px solid #e0e0e0;
-}
-
-.graficas-section h2 {
-    color: #273c75;
-    margin-bottom: 1.5rem;
-    font-size: 1.8rem;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-@media (max-width: 768px) {
+    
     .graficas-container {
         grid-template-columns: 1fr;
     }
     
     .chart-container {
-        height: 300px;
+        min-height: 300px;
     }
+    
+    .dashboard-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .dashboard-header h2 {
+        font-size: 1.5rem;
+    }
+    
+    .filtros-buttons {
+        flex-direction: column;
+    }
+    
+    .filtros-buttons button {
+        width: 100%;
+    }
+}
+
+/* Estilos para Gráficas */
+.graficas-section {
+    margin-top: 2rem;
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.graficas-section h3 {
+    color: #273c75;
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+.graficas-container {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.chart-container {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+}
+
+.chart-container h4 {
+    color: #273c75;
+    margin-bottom: 15px;
+    font-size: 1.1rem;
+    text-align: center;
 }
 
 /* Estilos para validación de formularios */

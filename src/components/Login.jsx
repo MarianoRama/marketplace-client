@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useNavigate, Link } from 'react-router'
 import { authService } from '../api'
 import { loguear } from '../features/user.slice'
+import { limpiarProductos } from '../features/productos.slice'
 import { loginSchema, validateAuth } from '../validators/auth.validators'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'react-toastify'
@@ -24,8 +25,9 @@ const Login = () => {
       // Si no está logueado, limpiar cualquier token viejo que pueda causar errores
       localStorage.removeItem('token')
       localStorage.removeItem('user')
+      dispatch(limpiarProductos()) // Limpiar estado de productos
     }
-  }, [isAuth, navigate])
+  }, [isAuth, navigate, dispatch])
 
   const ingresar = async (e) => {
     e.preventDefault()
@@ -48,9 +50,12 @@ const Login = () => {
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', usuario)
       dispatch(loguear())
+      toast.success(t('login.loginExitoso'))
       navigate('/dashboard')
     } else {
-      toast.error(result.error || t('login.errorLogin'))
+      // Mostrar mensaje de error del servidor o mensaje genérico
+      const errorMsg = result.error || t('login.errorLogin')
+      toast.error(errorMsg)
     }
   }
 

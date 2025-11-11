@@ -8,7 +8,8 @@
         "noCuenta": "Don't have an account?",
         "registrate": "Register here",
         "porFavorCorrige": "Please correct the form errors",
-        "errorLogin": "Login error"
+        "errorLogin": "Login error. Check your credentials",
+        "loginExitoso": "Login successful"
     },
     "registro": {
         "title": "Register",
@@ -36,6 +37,7 @@
         "publicos": "Public Products",
         "refrescarPublicos": "Refresh publics",
         "cargandoPublicos": "Loading public products...",
+        "noHayPublicos": "No public products available",
         "filtro": "Filter: {{filtro}}",
         "total": "Total: {{total}}",
         "usuario": "User",

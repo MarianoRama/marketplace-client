@@ -1,4 +1,9 @@
-import DashboardHeader from './dashboard/DashboardHeader'
+import { useEffect } from 'react'
+import { useDispatch } from 'react-redux'
+import { fetchProductos } from '../features/productos.slice'
+import { fetchCategorias } from '../features/categorias.slice'
+import { desloguear } from '../features/user.slice'
+import CambioPlan from './dashboard/CambioPlan'
 import FormProducto from './dashboard/FormProducto'
 import FiltrosProductos from './dashboard/FiltrosProductos'
 import InformeUso from './dashboard/InformeUso'
@@ -6,98 +11,43 @@ import ListaProductos from './dashboard/ListaProductos'
 import GraficaProductosCategoria from './dashboard/GraficaProductosCategoria'
 import GraficaProductosPrecio from './dashboard/GraficaProductosPrecio'
 import ProductosPublicos from './dashboard/ProductosPublicos'
-import { useDashboard } from '../hooks/useDashboard'
-import { getDefaultImage } from '../utils/imageHelpers'
-import { useTranslation } from 'react-i18next'
 
 const Dashboard = () => {
-  const { t } = useTranslation()
-  const {
-    productos,
-    publicos,
-    categorias,
-    informe,
-    loading,
-    loadingPublicos,
-    filtro,
-    totalProductos,
-    fetchProductos,
-    fetchPublicos,
-    handleCambioPlan,
-    handleCrearProducto,
-    handleEditarProducto,
-    handleEliminarProducto,
-    toggleInforme
-  } = useDashboard()
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    const token = localStorage.getItem('token')
+    if (!token) {
+      dispatch(desloguear())
+      return
+    }
+
+    // Cargar datos iniciales
+    dispatch(fetchProductos('todos'))
+    dispatch(fetchCategorias())
+  }, [dispatch])
 
   return (
     <div className="container dashboard-container">
-      <DashboardHeader 
-        informe={informe}
-        loading={loading}
-        onCambioPlan={handleCambioPlan}
-      />
-
-      <FormProducto 
-        categorias={categorias}
-        onSubmit={handleCrearProducto}
-        loading={loading}
-      />
-
+      <CambioPlan />
+      <FormProducto />
+      
       <section className="list-section">
         <h3>📦 Mis Productos</h3>
-
-        <FiltrosProductos 
-          filtro={filtro}
-          loading={loading}
-          onFiltrar={fetchProductos}
-          totalProductos={totalProductos}
-        />
-
-        <InformeUso 
-          informe={informe}
-          loading={loading}
-          onToggle={toggleInforme}
-        />
-
-        {loading ? (
-          <p className="loading-text">Cargando productos...</p>
-        ) : (
-          <ListaProductos
-            productos={productos}
-            categorias={categorias}
-            loading={loading}
-            onEditar={handleEditarProducto}
-            onEliminar={handleEliminarProducto}
-            getDefaultImage={(categoriaId) => getDefaultImage(categoriaId, categorias)}
-          />
-        )}
+        <FiltrosProductos />
+        <InformeUso />
+        <ListaProductos />
       </section>
 
-      {productos && productos.length > 0 && (
-        <section className="graficas-section">
-          <h2>
-            <span>📈</span>
-            {t('dashboard.graficasTitle')}
-          </h2>
-          <div className="graficas-container">
-            <GraficaProductosCategoria 
-              productos={productos} 
-              categorias={categorias} 
-            />
-            <GraficaProductosPrecio 
-              productos={productos} 
-            />
-          </div>
-        </section>
-      )}
+      <section className="graficas-section">
+        <h3>📊 Estadísticas</h3>
+        <div className="graficas-container">
+          <GraficaProductosCategoria />
+          <GraficaProductosPrecio />
+        </div>
+      </section>
 
-      <ProductosPublicos 
-        publicos={publicos}
-        loading={loadingPublicos}
-        onRefresh={fetchPublicos}
-        getDefaultImage={(categoriaId) => getDefaultImage(categoriaId, categorias)}
-      />
+      <ProductosPublicos />
     </div>
   )
 }

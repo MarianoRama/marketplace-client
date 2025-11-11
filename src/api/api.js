@@ -29,8 +29,11 @@ api.interceptors.response.use(
     (response) => response,
     (error) => {
         // Solo redirigir en 401 (Unauthorized) - token inválido/expirado
-        // 403 puede ser falta de permisos pero con token válido, no siempre requiere logout
-        if (error.response?.status === 401) {
+        // PERO NO en rutas de autenticación (login/register) donde 401 es esperado
+        const isAuthRoute = error.config?.url?.includes('/auth/login') || 
+                           error.config?.url?.includes('/auth/register');
+        
+        if (error.response?.status === 401 && !isAuthRoute) {
             // Despachar acción de Redux para desloguear
             store.dispatch(desloguear());
             // Redirigir a login

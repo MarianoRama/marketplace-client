@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Bar } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
@@ -20,7 +21,9 @@ ChartJS.register(
     Legend
 );
 
-const GraficaProductosCategoria = ({ productos, categorias }) => {
+const GraficaProductosCategoria = () => {
+    const { productos } = useSelector(state => state.productos);
+    const { categorias } = useSelector(state => state.categorias);
     const [chartData, setChartData] = useState(null);
 
     useEffect(() => {

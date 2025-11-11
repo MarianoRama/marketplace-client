@@ -44,10 +44,12 @@ const Registro = () => {
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', username)
       dispatch(loguear())
-      toast.success('Registro exitoso')
+      toast.success(t('registro.registroExitoso'))
       navigate('/dashboard')
     } else {
-      toast.error(result.error || t('registro.errorRegistro'))
+      // Mostrar mensaje de error del servidor o mensaje genérico
+      const errorMsg = result.error || t('registro.errorRegistro')
+      toast.error(errorMsg)
     }
   }
 

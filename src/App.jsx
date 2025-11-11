@@ -29,7 +29,16 @@ const App = () => {
       </BrowserRouter>
       <ToastContainer 
         position="bottom-right"
-        theme="colored" 
+        theme="colored"
+        autoClose={3000}
+        hideProgressBar={false}
+        newestOnTop={true}
+        closeOnClick
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        style={{ zIndex: 9999 }}
       />
     </Provider>
   )

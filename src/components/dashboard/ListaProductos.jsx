@@ -1,15 +1,14 @@
 import { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { editarProducto, eliminarProducto } from '../../features/productos.slice'
+import { getDefaultImage } from '../../utils/imageHelpers'
 
-const ListaProductos = ({ 
-  productos, 
-  categorias, 
-  loading, 
-  onEditar, 
-  onEliminar,
-  getDefaultImage 
-}) => {
+const ListaProductos = () => {
   const { t } = useTranslation()
+  const dispatch = useDispatch()
+  const { productos, loading } = useSelector(state => state.productos)
+  const { categorias } = useSelector(state => state.categorias)
   const [editando, setEditando] = useState(null)
 
   const iniciarEdicion = (producto) => {
@@ -29,8 +28,12 @@ const ListaProductos = ({
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    onEditar(editando)
+    dispatch(editarProducto(editando))
     setEditando(null)
+  }
+
+  const handleEliminar = (id, nombre) => {
+    dispatch(eliminarProducto(id, nombre))
   }
 
   return (
@@ -91,11 +94,11 @@ const ListaProductos = ({
               <>
                 {(p.imagen || p.categoria) && (
                   <img 
-                    src={p.imagen || getDefaultImage(p.categoria?._id || p.categoria)}
+                    src={p.imagen || getDefaultImage(p.categoria?._id || p.categoria, categorias)}
                     alt={p.nombre} 
                     className="producto-imagen"
                     onError={(e) => {
-                      e.target.src = getDefaultImage(p.categoria?._id || p.categoria)
+                      e.target.src = getDefaultImage(p.categoria?._id || p.categoria, categorias)
                     }}
                   />
                 )}
@@ -117,7 +120,7 @@ const ListaProductos = ({
                       ✏️ {t('buttons.editar')}
                     </button>
                     <button 
-                      onClick={() => onEliminar(p._id, p.nombre)} 
+                      onClick={() => handleEliminar(p._id, p.nombre)} 
                       className="btn-delete" 
                       disabled={loading}
                     >

@@ -29,15 +29,17 @@ const Contenedor = () => {
           <Link to="/" className="app-logo">
             📦 <span>{t ? t('nombre') : 'Obligatorio App'}</span>
           </Link>
-          <select value={i18n.language} onChange={cambiarIdioma}>
-            <option value="es">ES</option>
-            <option value="en">EN</option>
-          </select>
-          {logueado && (
-            <button onClick={cerrarSesion} className="logout-btn" title="Cerrar sesión">
-              <i className="fas fa-sign-out-alt"></i> Cerrar sesión
-            </button>
-          )}
+          <div className="header-actions">
+            <select value={i18n.language} onChange={cambiarIdioma}>
+              <option value="es">ES</option>
+              <option value="en">EN</option>
+            </select>
+            {logueado && (
+              <button onClick={cerrarSesion} className="logout-btn" title="Cerrar sesión">
+                <i className="fas fa-sign-out-alt"></i> Cerrar sesión
+              </button>
+            )}
+          </div>
         </div>
       </header>
       <Outlet />

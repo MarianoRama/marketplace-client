@@ -1,28 +1,36 @@
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { fetchProductos } from '../../features/productos.slice'
 
-const FiltrosProductos = ({ filtro, loading, onFiltrar, totalProductos }) => {
+const FiltrosProductos = () => {
   const { t } = useTranslation()
+  const dispatch = useDispatch()
+  const { filtro, loading, totalProductos } = useSelector(state => state.productos)
+
+  const handleFiltrar = (nuevoFiltro) => {
+    dispatch(fetchProductos(nuevoFiltro))
+  }
 
   return (
     <div className="filtros-row">
       <div className="filtros-buttons">
         <button 
           disabled={loading} 
-          onClick={() => onFiltrar('todos')} 
+          onClick={() => handleFiltrar('todos')} 
           className={filtro === 'todos' ? 'active' : ''}
         >
           {t('dashboard.historico')}
         </button>
         <button 
           disabled={loading} 
-          onClick={() => onFiltrar('semana')} 
+          onClick={() => handleFiltrar('semana')} 
           className={filtro === 'semana' ? 'active' : ''}
         >
           {t('dashboard.ultimaSemana')}
         </button>
         <button 
           disabled={loading} 
-          onClick={() => onFiltrar('mes')} 
+          onClick={() => handleFiltrar('mes')} 
           className={filtro === 'mes' ? 'active' : ''}
         >
           {t('dashboard.ultimoMes')}
@@ -38,7 +46,7 @@ const FiltrosProductos = ({ filtro, loading, onFiltrar, totalProductos }) => {
         )}
       </div>
 
-      <button onClick={() => onFiltrar(filtro || 'todos')} disabled={loading}>
+      <button onClick={() => handleFiltrar(filtro || 'todos')} disabled={loading}>
         {loading ? t('dashboard.cargando') : `🔄 ${t('dashboard.refrescar')}`}
       </button>
     </div>

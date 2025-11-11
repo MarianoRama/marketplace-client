@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
 import { Line } from 'react-chartjs-2';
 import {
     Chart as ChartJS,
@@ -24,7 +25,8 @@ ChartJS.register(
     Filler
 );
 
-const GraficaProductosPrecio = ({ productos }) => {
+const GraficaProductosPrecio = () => {
+    const { productos } = useSelector(state => state.productos);
     const [chartData, setChartData] = useState(null);
 
     useEffect(() => {

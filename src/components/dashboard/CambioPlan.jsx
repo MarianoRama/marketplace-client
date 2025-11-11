@@ -1,12 +1,21 @@
+import { useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import { fetchInformeUso, cambiarPlanAPremium } from '../../features/user.slice'
 
-const DashboardHeader = ({ informe, loading, onCambioPlan }) => {
+const CambioPlan = () => {
   const { t } = useTranslation()
+  const dispatch = useDispatch()
+  const { informe, loading } = useSelector(state => state.user)
+
+  useEffect(() => {
+    dispatch(fetchInformeUso())
+  }, [dispatch])
+
   const isPremium = informe && informe.plan === 'premium'
 
   const handleClick = () => {
-    if (!window.confirm(t('confirm.cambioPlan'))) return
-    onCambioPlan()
+    dispatch(cambiarPlanAPremium())
   }
 
   return (
@@ -25,4 +34,4 @@ const DashboardHeader = ({ informe, loading, onCambioPlan }) => {
   )
 }
 
-export default DashboardHeader
+export default CambioPlan

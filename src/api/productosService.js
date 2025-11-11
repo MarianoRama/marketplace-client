@@ -65,9 +65,6 @@ export const productosService = {
             return { success: true, data: [] };
         } catch (error) {
             // No loguear error 404, es esperado si el endpoint no existe
-            if (error.response?.status !== 404) {
-                console.error('productosService.listarPublicos error:', error);
-            }
             return {
                 success: false,
                 error: error.response?.data?.error || error.message
@@ -81,18 +78,14 @@ export const productosService = {
             const response = await api.get('/v1/productos/informe-uso');
             return { success: true, data: response.data };
         } catch (error) {
-            // No loguear error 404, es esperado si el endpoint no existe
-            if (error.response?.status !== 404) {
-                console.error('productosService.obtenerInformeUso error:', error);
-            }
-            return { 
-                success: false, 
-                error: error.response?.data?.error || error.message 
+            return {
+                success: false,
+                error: error.response?.data?.error || error.message
             };
         }
     },
 
-    // POST /v1/productos/ - Crear producto
+    // POST /v1/productos/ - Crear nuevo producto
     crear: async (productoData) => {
         try {
             const response = await api.post('/v1/productos/', productoData);
