@@ -5,12 +5,12 @@ import { authService } from '../api'
 import { loguear } from '../features/user.slice'
 import { registerSchema, validateAuth } from '../validators/auth.validators'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'react-toastify'
 
 const Registro = () => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [msg, setMsg] = useState(null)
   const [fieldErrors, setFieldErrors] = useState({})
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -26,7 +26,6 @@ const Registro = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    setMsg(null)
     setFieldErrors({})
     
     const datosRegistro = { username, password, confirmPassword }
@@ -36,7 +35,7 @@ const Registro = () => {
     
     if (!validation.valid) {
       setFieldErrors(validation.errors)
-      setMsg({ type: 'error', text: t('login.porFavorCorrige') })
+      toast.error(t('login.porFavorCorrige'))
       return
     }
 
@@ -45,10 +44,10 @@ const Registro = () => {
       localStorage.setItem('token', result.data.token)
       localStorage.setItem('user', username)
       dispatch(loguear())
-      setMsg({ type: 'success', text: 'Registro exitoso' })
+      toast.success('Registro exitoso')
       navigate('/dashboard')
     } else {
-      setMsg({ type: 'error', text: result.error || t('registro.errorRegistro') })
+      toast.error(result.error || t('registro.errorRegistro'))
     }
   }
 
@@ -92,7 +91,6 @@ const Registro = () => {
         </div>
         <button type="submit">{t('registro.registrarse')}</button>
       </form>
-      {msg && <div className={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</div>}
       <p className="register-link">{t('registro.yaTienesCuenta')} <Link to="/">{t('login.ingresar')}</Link></p>
     </div>
   )

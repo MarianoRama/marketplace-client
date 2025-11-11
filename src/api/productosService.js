@@ -31,9 +31,12 @@ export const productosService = {
 
             return { success: true, data: [] };
         } catch (error) {
+            const status = error.response?.status;
+            const errorMsg = error.response?.data?.error || error.message;
             return {
                 success: false,
-                error: error.response?.data?.error || error.message
+                error: status === 404 ? 'Not Found' : errorMsg,
+                status
             };
         }
     },
@@ -61,7 +64,10 @@ export const productosService = {
 
             return { success: true, data: [] };
         } catch (error) {
-            console.error('productosService.listarPublicos error:', error);
+            // No loguear error 404, es esperado si el endpoint no existe
+            if (error.response?.status !== 404) {
+                console.error('productosService.listarPublicos error:', error);
+            }
             return {
                 success: false,
                 error: error.response?.data?.error || error.message
@@ -75,7 +81,10 @@ export const productosService = {
             const response = await api.get('/v1/productos/informe-uso');
             return { success: true, data: response.data };
         } catch (error) {
-            console.error('productosService.obtenerInformeUso error:', error);
+            // No loguear error 404, es esperado si el endpoint no existe
+            if (error.response?.status !== 404) {
+                console.error('productosService.obtenerInformeUso error:', error);
+            }
             return { 
                 success: false, 
                 error: error.response?.data?.error || error.message 
@@ -91,7 +100,8 @@ export const productosService = {
         } catch (error) {
             return { 
                 success: false, 
-                error: error.response?.data?.error || error.message 
+                error: error.response?.data?.error || error.message,
+                status: error.response?.status
             };
         }
     },
@@ -104,7 +114,8 @@ export const productosService = {
         } catch (error) {
             return { 
                 success: false, 
-                error: error.response?.data?.error || error.message 
+                error: error.response?.data?.error || error.message,
+                status: error.response?.status
             };
         }
     },
@@ -117,7 +128,8 @@ export const productosService = {
         } catch (error) {
             return { 
                 success: false, 
-                error: error.response?.data?.error || error.message 
+                error: error.response?.data?.error || error.message,
+                status: error.response?.status
             };
         }
     }

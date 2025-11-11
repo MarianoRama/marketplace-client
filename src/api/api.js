@@ -1,4 +1,6 @@
 import axios from 'axios';
+import { store } from '../store/store';
+import { desloguear } from '../features/user.slice';
 
 // En desarrollo usa el proxy de Vite, en producción usa la URL completa
 const api = axios.create({
@@ -26,10 +28,12 @@ api.interceptors.request.use(
 api.interceptors.response.use(
     (response) => response,
     (error) => {
+        // Solo redirigir en 401 (Unauthorized) - token inválido/expirado
+        // 403 puede ser falta de permisos pero con token válido, no siempre requiere logout
         if (error.response?.status === 401) {
-            // Token inválido o expirado - limpiar storage y redirigir a login
-            localStorage.removeItem('token');
-            localStorage.removeItem('user');
+            // Despachar acción de Redux para desloguear
+            store.dispatch(desloguear());
+            // Redirigir a login
             window.location.href = '/';
         }
         return Promise.reject(error);

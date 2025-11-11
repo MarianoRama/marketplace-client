@@ -5,11 +5,11 @@ import { authService } from '../api'
 import { loguear } from '../features/user.slice'
 import { loginSchema, validateAuth } from '../validators/auth.validators'
 import { useTranslation } from 'react-i18next'
+import { toast } from 'react-toastify'
 
 const Login = () => {
   const usernameRef = useRef(null)
   const [password, setPassword] = useState('')
-  const [msg, setMsg] = useState(null)
   const [fieldErrors, setFieldErrors] = useState({})
   const dispatch = useDispatch()
   const navigate = useNavigate()
@@ -20,12 +20,15 @@ const Login = () => {
   useEffect(() => {
     if (isAuth) {
       navigate('/dashboard', { replace: true })
+    } else {
+      // Si no está logueado, limpiar cualquier token viejo que pueda causar errores
+      localStorage.removeItem('token')
+      localStorage.removeItem('user')
     }
   }, [isAuth, navigate])
 
   const ingresar = async (e) => {
     e.preventDefault()
-    setMsg(null)
     setFieldErrors({})
     
     const usuario = usernameRef.current.value
@@ -36,7 +39,7 @@ const Login = () => {
     
     if (!validation.valid) {
       setFieldErrors(validation.errors)
-      setMsg({ type: 'error', text: t('login.porFavorCorrige') })
+      toast.error(t('login.porFavorCorrige'))
       return
     }
     
@@ -47,7 +50,7 @@ const Login = () => {
       dispatch(loguear())
       navigate('/dashboard')
     } else {
-      setMsg({ type: 'error', text: result.error || t('login.errorLogin') })
+      toast.error(result.error || t('login.errorLogin'))
     }
   }
 
@@ -80,7 +83,6 @@ const Login = () => {
         </div>
         <button type="submit">{t('login.ingresar')}</button>
       </form>
-      {msg && <div className={msg.type === 'error' ? 'error' : 'success'}>{msg.text}</div>}
       <p className="register-link">{t('login.noCuenta')} <Link to="/registro">{t('login.registrate')}</Link></p>
     </div>
   )

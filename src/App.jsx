@@ -8,6 +8,8 @@ import NoEncontrado from './components/NoEncontrado'
 import { Provider } from 'react-redux'
 import { store } from './store/store'
 import ProtectedRoute from './components/ProtectedRoute'
+import { ToastContainer } from 'react-toastify'
+import 'react-toastify/dist/ReactToastify.css'
 
 const App = () => {
 
@@ -25,6 +27,10 @@ const App = () => {
           </Route>
         </Routes>
       </BrowserRouter>
+      <ToastContainer 
+        position="bottom-right"
+        theme="colored" 
+      />
     </Provider>
   )
 }

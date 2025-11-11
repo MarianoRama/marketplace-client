@@ -23,6 +23,10 @@ export const usuariosService = {
             const response = await api.get('/v1/usuarios/informe-uso');
             return { success: true, data: response.data };
         } catch (error) {
+            // No loguear error 404, es esperado si el endpoint no existe
+            if (error.response?.status !== 404) {
+                console.error('usuariosService.obtenerInformeUso error:', error);
+            }
             return {
                 success: false,
                 error: error.response?.data?.error || error.message,
