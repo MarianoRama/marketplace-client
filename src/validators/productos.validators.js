@@ -1,6 +1,6 @@
 import Joi from "joi";
 
-// Schema de validación para crear producto
+// Validador para crear producto
 export const crearProductoSchema = Joi.object({
     nombre: Joi.string()
         .min(2)
@@ -8,22 +8,21 @@ export const crearProductoSchema = Joi.object({
         .trim()
         .required()
         .messages({
-            'string.base': 'El nombre debe ser texto',
             'string.min': 'El nombre del producto debe tener al menos 2 caracteres',
             'string.max': 'El nombre del producto no puede tener más de 100 caracteres',
-            'string.empty': 'El nombre del producto no puede estar vacío',
-            'any.required': 'El nombre del producto es requerido'
+            'any.required': 'El nombre del producto es requerido',
+            'string.empty': 'El nombre del producto no puede estar vacío'
         }),
     descripcion: Joi.string()
         .min(10)
         .max(500)
         .trim()
-        .allow('')
-        .optional()
+        .required()
         .messages({
-            'string.base': 'La descripción debe ser texto',
             'string.min': 'La descripción debe tener al menos 10 caracteres',
-            'string.max': 'La descripción no puede tener más de 500 caracteres'
+            'string.max': 'La descripción no puede tener más de 500 caracteres',
+            'any.required': 'La descripción es requerida',
+            'string.empty': 'La descripción no puede estar vacía'
         }),
     precio: Joi.number()
         .positive()
@@ -32,26 +31,47 @@ export const crearProductoSchema = Joi.object({
         .max(999999.99)
         .required()
         .messages({
-            'number.base': 'El precio debe ser un número',
             'number.positive': 'El precio debe ser un número positivo',
             'number.min': 'El precio mínimo es 0.01',
             'number.max': 'El precio máximo es 999,999.99',
             'any.required': 'El precio es requerido'
+        }),
+    imagen: Joi.string()
+        .uri()
+        .allow(null, '')
+        .optional()
+        .messages({
+            'string.uri': 'La imagen debe ser una URL válida'
         }),
     categoria: Joi.string()
         .hex()
         .length(24)
         .required()
         .messages({
-            'string.base': 'La categoría debe ser texto',
-            'string.hex': 'La categoría debe ser un ID válido',
-            'string.length': 'La categoría debe ser válida',
-            'string.empty': 'La categoría no puede estar vacía',
+            'string.hex': 'La categoría debe ser un ObjectId válido',
+            'string.length': 'La categoría debe tener exactamente 24 caracteres',
             'any.required': 'La categoría es requerida'
+        }),
+    stock: Joi.number()
+        .integer()
+        .min(0)
+        .max(99999)
+        .optional()
+        .default(0)
+        .messages({
+            'number.integer': 'El stock debe ser un número entero',
+            'number.min': 'El stock no puede ser negativo',
+            'number.max': 'El stock máximo es 99,999'
+        }),
+    activo: Joi.boolean()
+        .optional()
+        .default(true)
+        .messages({
+            'boolean.base': 'El campo activo debe ser verdadero o falso'
         })
 });
 
-// Schema de validación para actualizar producto
+// Validador para actualizar producto
 export const actualizarProductoSchema = Joi.object({
     nombre: Joi.string()
         .min(2)
@@ -59,7 +79,6 @@ export const actualizarProductoSchema = Joi.object({
         .trim()
         .optional()
         .messages({
-            'string.base': 'El nombre debe ser texto',
             'string.min': 'El nombre del producto debe tener al menos 2 caracteres',
             'string.max': 'El nombre del producto no puede tener más de 100 caracteres',
             'string.empty': 'El nombre del producto no puede estar vacío'
@@ -68,12 +87,11 @@ export const actualizarProductoSchema = Joi.object({
         .min(10)
         .max(500)
         .trim()
-        .allow('')
         .optional()
         .messages({
-            'string.base': 'La descripción debe ser texto',
             'string.min': 'La descripción debe tener al menos 10 caracteres',
-            'string.max': 'La descripción no puede tener más de 500 caracteres'
+            'string.max': 'La descripción no puede tener más de 500 caracteres',
+            'string.empty': 'La descripción no puede estar vacía'
         }),
     precio: Joi.number()
         .positive()
@@ -82,41 +100,46 @@ export const actualizarProductoSchema = Joi.object({
         .max(999999.99)
         .optional()
         .messages({
-            'number.base': 'El precio debe ser un número',
             'number.positive': 'El precio debe ser un número positivo',
             'number.min': 'El precio mínimo es 0.01',
             'number.max': 'El precio máximo es 999,999.99'
+        }),
+    imagen: Joi.string()
+        .uri()
+        .allow(null, '')
+        .optional()
+        .messages({
+            'string.uri': 'La imagen debe ser una URL válida'
         }),
     categoria: Joi.string()
         .hex()
         .length(24)
         .optional()
         .messages({
-            'string.base': 'La categoría debe ser texto',
-            'string.hex': 'La categoría debe ser un ID válido',
-            'string.length': 'La categoría debe ser válida',
-            'string.empty': 'La categoría no puede estar vacía'
-        })
+            'string.hex': 'La categoría debe ser un ObjectId válido',
+            'string.length': 'La categoría debe tener exactamente 24 caracteres'
+        }),
+    stock: Joi.number()
+        .integer()
+        .min(0)
+        .max(99999)
+        .optional()
+        .messages({
+            'number.integer': 'El stock debe ser un número entero',
+            'number.min': 'El stock no puede ser negativo',
+            'number.max': 'El stock máximo es 99,999'
+        }),
+    
 }).min(1).messages({
     'object.min': 'Debe proporcionar al menos un campo para actualizar'
 });
 
-// Función helper para validar y obtener errores formateados
-export const validateProducto = (schema, data) => {
-    const { error } = schema.validate(data, { abortEarly: false });
-    
-    if (!error) {
-        return { valid: true, errors: null };
-    }
-    
-    // Formatear errores para mostrar en UI
-    const errors = {};
-    error.details.forEach((detail) => {
-        const key = detail.path[0];
-        if (!errors[key]) {
-            errors[key] = detail.message;
-        }
-    });
-    
-    return { valid: false, errors };
-};
+// Validador para parámetros de ID
+export const productoIdSchema = Joi.object({
+    id: Joi.string()
+        .required()
+        .messages({
+            'any.required': 'El ID del producto es requerido'
+        })
+});
+
