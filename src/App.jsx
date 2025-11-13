@@ -30,10 +30,7 @@ const App = () => {
       <ToastContainer 
         position="bottom-right"
         autoClose={3000}
-        hideProgressBar={false}
-        closeOnClick
-        pauseOnHover={false}
-        pauseOnFocusLoss={false}
+       
         theme="colored"
       />
     </Provider>

@@ -95,33 +95,7 @@ body {
     flex-direction: column;
 }
 
-/* Fix para contenedor de Toastify - eliminar líneas blancas */
-.Toastify__toast-container {
-    z-index: 9999;
-    position: fixed !important;
-    width: auto !important;
-    padding: 0 !important;
-    margin: 0 !important;
-}
 
-.Toastify__toast-container--bottom-right {
-    bottom: 1rem;
-    right: 1rem;
-}
-
-.Toastify__toast {
-    font-family: 'Nunito', sans-serif;
-    margin-bottom: 0.5rem;
-}
-
-/* Eliminar completamente el espacio del div de Toastify cuando está vacío */
-div[class*="Toastify"]:empty {
-    display: none !important;
-    height: 0 !important;
-    width: 0 !important;
-    padding: 0 !important;
-    margin: 0 !important;
-}
 
 /* Ocultar específicamente el contenedor section.Toastify solo cuando está vacío */
 section.Toastify:empty {
