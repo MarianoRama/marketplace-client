@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useDispatch } from 'react-redux'
 import { fetchProductos } from '../features/productos.slice'
 import { fetchCategorias } from '../features/categorias.slice'
-import { desloguear } from '../features/user.slice'
 import CambioPlan from './dashboard/CambioPlan'
 import FormProducto from './dashboard/FormProducto'
 import FiltrosProductos from './dashboard/FiltrosProductos'
@@ -16,13 +15,8 @@ const Dashboard = () => {
   const dispatch = useDispatch()
 
   useEffect(() => {
-    const token = localStorage.getItem('token')
-    if (!token) {
-      dispatch(desloguear())
-      return
-    }
-
     // Cargar datos iniciales
+    // El interceptor maneja automáticamente si no hay token o si es inválido
     dispatch(fetchProductos('todos'))
     dispatch(fetchCategorias())
   }, [dispatch])

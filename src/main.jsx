@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import './i18n'
+import './api/apiInterceptors' // Configurar interceptors de axios
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
