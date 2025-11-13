@@ -1,13 +1,19 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { crearProducto } from '../../features/productos.slice'
+import { fetchCategorias } from '../../features/categorias.slice'
 
 const FormProducto = () => {
   const { t } = useTranslation()
   const dispatch = useDispatch()
   const { categorias } = useSelector(state => state.categorias)
   const { loading } = useSelector(state => state.productos)
+
+  // Cargar categorías al montar el componente
+  useEffect(() => {
+    dispatch(fetchCategorias())
+  }, [dispatch])
   
   const [nuevo, setNuevo] = useState({ 
     nombre: '', 

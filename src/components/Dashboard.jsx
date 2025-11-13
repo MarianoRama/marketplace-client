@@ -1,7 +1,3 @@
-import { useEffect } from 'react'
-import { useDispatch } from 'react-redux'
-import { fetchProductos } from '../features/productos.slice'
-import { fetchCategorias } from '../features/categorias.slice'
 import CambioPlan from './dashboard/CambioPlan'
 import FormProducto from './dashboard/FormProducto'
 import FiltrosProductos from './dashboard/FiltrosProductos'
@@ -12,15 +8,6 @@ import GraficaProductosPrecio from './dashboard/GraficaProductosPrecio'
 import ProductosPublicos from './dashboard/ProductosPublicos'
 
 const Dashboard = () => {
-  const dispatch = useDispatch()
-
-  useEffect(() => {
-    // Cargar datos iniciales
-    // El interceptor maneja automáticamente si no hay token o si es inválido
-    dispatch(fetchProductos('todos'))
-    dispatch(fetchCategorias())
-  }, [dispatch])
-
   return (
     <div className="container dashboard-container">
       <CambioPlan />

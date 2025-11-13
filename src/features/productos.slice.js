@@ -50,7 +50,7 @@ export const {
     limpiarProductos
 } = productosSlice.actions;
 
-// Thunks (acciones asíncronas) - como en clima
+// Thunks (acciones asíncronas) 
 export const fetchProductos = (filtroParam = 'todos') => async (dispatch) => {
     dispatch(setLoading(true));
     dispatch(setFiltro(filtroParam));

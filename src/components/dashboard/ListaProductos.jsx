@@ -1,14 +1,19 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { editarProducto, eliminarProducto } from '../../features/productos.slice'
+import { editarProducto, eliminarProducto, fetchProductos } from '../../features/productos.slice'
 import { getDefaultImage } from '../../utils/imageHelpers'
 
 const ListaProductos = () => {
   const { t } = useTranslation()
   const dispatch = useDispatch()
-  const { productos, loading } = useSelector(state => state.productos)
+  const { productos, loading, filtro } = useSelector(state => state.productos)
   const { categorias } = useSelector(state => state.categorias)
+
+  // Cargar productos al montar el componente
+  useEffect(() => {
+    dispatch(fetchProductos(filtro || 'todos'))
+  }, [dispatch, filtro])
   const [editando, setEditando] = useState(null)
 
   const iniciarEdicion = (producto) => {
