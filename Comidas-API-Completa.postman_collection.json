@@ -1,0 +1,690 @@
+{
+	"info": {
+		"_postman_id": "comidas-api-completa-2026-auth",
+		"name": "API de Comidas - Multi-Usuario (v1.1)",
+		"description": "API REST para registro de comidas con sistema de autenticación JWT y gestión multi-usuario. Cada usuario puede gestionar múltiples comensales.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000/api/v1",
+			"type": "string"
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "comensalId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Info",
+			"item": [
+				{
+					"name": "Raíz API",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:3000/",
+							"protocol": "http",
+							"host": ["localhost"],
+							"port": "3000",
+							"path": [""]
+						}
+					}
+				},
+				{
+					"name": "Info API v1",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}",
+							"host": ["{{baseUrl}}"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Autenticación",
+			"item": [
+				{
+					"name": "Registro",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"authToken\", jsonData.token);",
+									"    pm.environment.set(\"authToken\", jsonData.token);",
+									"    console.log(\"Token guardado: \" + jsonData.token.substring(0, 20) + \"...\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Juan Pérez\",\n  \"email\": \"juan@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/registro",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "registro"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"authToken\", jsonData.token);",
+									"    pm.environment.set(\"authToken\", jsonData.token);",
+									"    console.log(\"Token guardado: \" + jsonData.token.substring(0, 20) + \"...\");",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"usuario@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Perfil",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/perfil",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "perfil"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Comensales",
+			"item": [
+				{
+					"name": "Listar Comensales",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/comensales",
+							"host": ["{{baseUrl}}"],
+							"path": ["comensales"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener Comensal por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/comensales/{{comensalId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["comensales", "{{comensalId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear Comensal",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"comensalId\", jsonData.comensal.id);",
+									"    pm.environment.set(\"comensalId\", jsonData.comensal.id);",
+									"    console.log(\"Comensal ID guardado: \" + jsonData.comensal.id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Sofía\",\n  \"edad\": 8,\n  \"objetivo\": \"mantener\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/comensales",
+							"host": ["{{baseUrl}}"],
+							"path": ["comensales"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar Comensal",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Sofía María\",\n  \"edad\": 9,\n  \"objetivo\": \"subir\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/comensales/{{comensalId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["comensales", "{{comensalId}}"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar Comensal",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/comensales/{{comensalId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["comensales", "{{comensalId}}"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Comidas",
+			"item": [
+				{
+					"name": "Listar comidas (semana actual)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"disabled": true
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/comidas",
+							"host": ["{{baseUrl}}"],
+							"path": ["comidas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Listar comidas por comensal",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/comidas?comensalId={{comensalId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["comidas"],
+							"query": [
+								{
+									"key": "comensalId",
+									"value": "{{comensalId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Listar comidas (rango de fechas)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"disabled": true
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/comidas?fechaInicio=2026-01-27&fechaFin=2026-02-02",
+							"host": ["{{baseUrl}}"],
+							"path": ["comidas"],
+							"query": [
+								{
+									"key": "fechaInicio",
+									"value": "2026-01-27"
+								},
+								{
+									"key": "fechaFin",
+									"value": "2026-02-02"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Agregar comida",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"fecha\": \"2026-01-31\",\n  \"tipo\": \"desayuno\",\n  \"alimentos\": [\"pan\", \"mantequilla\", \"jugo de naranja\"],\n  \"nota\": \"Desayuno de Sofía\",\n  \"comensalId\": \"{{comensalId}}\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/comidas",
+							"host": ["{{baseUrl}}"],
+							"path": ["comidas"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar comida",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipo\": \"almuerzo\",\n  \"alimentos\": [\"arroz\", \"pollo\", \"ensalada\"],\n  \"nota\": \"Almuerzo actualizado\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/comidas/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["comidas", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1643654400000"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar comida",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/comidas/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["comidas", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1643654400000"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener tipos de comida",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/comidas/tipos",
+							"host": ["{{baseUrl}}"],
+							"path": ["comidas", "tipos"]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Alimentos",
+			"item": [
+				{
+					"name": "Listar todos los alimentos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar alimentos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos?busqueda=pollo",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos"],
+							"query": [
+								{
+									"key": "busqueda",
+									"value": "pollo"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Obtener sugerencias",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos/sugerencias",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos", "sugerencias"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sugerencias ordenadas (menos reciente)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}",
+								"disabled": true
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos/sugerencias?ordenarPor=menosReciente",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos", "sugerencias"],
+							"query": [
+								{
+									"key": "ordenarPor",
+									"value": "menosReciente"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sugerencias por comensal",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos/sugerencias?ordenarPor=menosReciente&comensalId={{comensalId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos", "sugerencias"],
+							"query": [
+								{
+									"key": "ordenarPor",
+									"value": "menosReciente"
+								},
+								{
+									"key": "comensalId",
+									"value": "{{comensalId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Historial de alimento",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos/historial?nombre=pollo",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos", "historial"],
+							"query": [
+								{
+									"key": "nombre",
+									"value": "pollo"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Historial por comensal",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{authToken}}"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos/historial?nombre=pollo&comensalId={{comensalId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos", "historial"],
+							"query": [
+								{
+									"key": "nombre",
+									"value": "pollo"
+								},
+								{
+									"key": "comensalId",
+									"value": "{{comensalId}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Crear alimento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"quinoa\",\n  \"categoria\": \"carbohidrato\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/alimentos",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos"]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Actualizar alimento",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"quinoa orgánica\",\n  \"categoria\": \"carbohidrato saludable\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/alimentos/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Eliminar alimento",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/alimentos/:id",
+							"host": ["{{baseUrl}}"],
+							"path": ["alimentos", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "1"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
